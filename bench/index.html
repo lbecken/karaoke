@@ -89,10 +89,12 @@
           <textarea id="lyrics" rows="5" spellcheck="false" placeholder="One line of lyrics per line"></textarea>
         </label>
         <p class="buttons">
-          <input type="text" id="lyrics-query" aria-label="Search LRCLIB for" placeholder="Title and artist" />
-          <a id="lyrics-search" class="button" href="https://lrclib.net/" target="_blank" rel="noopener noreferrer">Find lyrics on LRCLIB</a>
+          <input type="text" id="lyrics-query" aria-label="Title and artist to search for" placeholder="Title and artist" />
+          <button type="button" id="lyrics-lookup">Search LRCLIB</button>
+          <a id="lyrics-search" class="button" href="https://lrclib.net/" target="_blank" rel="noopener noreferrer">Open lrclib.net</a>
         </p>
-        <p class="hint">Opens lrclib.net in a new tab with only the words above. Copy the lyrics there and paste them here.</p>
+        <p class="hint" id="lyrics-status" aria-live="polite">Searching sends only these words to lrclib.net, and only when you press the button.</p>
+        <ol id="lyrics-results" class="results"></ol>
         <p id="download-size" class="hint"></p>
         <p class="buttons">
           <button type="submit" id="run">Run</button>

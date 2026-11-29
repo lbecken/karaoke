@@ -10,7 +10,8 @@ and duration.
 
 ## Status: Phase 0 (benchmark)
 
-The app is not built yet. Phase 0 is a bare benchmark page. It runs separation, transcription and
+The app is not built yet. Version 1 will not transcribe lyrics: they come from LRCLIB or the
+user (see DECISIONS.md D15). Phase 0 is a bare benchmark page. It runs separation, transcription and
 alignment on a file you choose, then reports the backend, the time per stage and peak memory. Its
 results will decide the device tiers, and whether fully on-device processing works on iPhone.
 

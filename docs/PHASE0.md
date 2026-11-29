@@ -140,6 +140,20 @@ WebGPU (Metal 3, shader-f16 yes), 16 cores, cross-origin isolated. Two real song
   from Whisper's confidence, or from where Whisper's transcript disagrees with the lyrics, not
   from the aligner alone.
 
+### Phone: iPhone 11, iOS 18.7, Chrome for iOS (2026-11-29)
+
+No WebGPU (it arrives with iOS 26), so only the WASM backend was available. Cross-origin
+isolation worked. Two runs with `demucs-fp32` on the whole song: both times the tab was killed
+during separation, after the 180 MB model had downloaded. On desktop the same model peaks at
+about 2.4 GB of WASM memory, which is above what iOS allows a page. Conclusion: HTDemucs cannot
+run on iPhones without WebGPU. Alignment on the iPhone (with Separate unchecked) is still to be
+tried. An update to iOS 26 would allow a WebGPU attempt.
+
+### Android
+
+Deferred: no device available now. The owner will ask the person who proposed the app to test
+once the app is further along.
+
 ### Not verified (needs your devices)
 
 - Any phone, Safari or Firefox.

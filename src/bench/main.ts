@@ -9,6 +9,7 @@ import { MainMemorySampler } from '../metrics/main-memory';
 import { canRun, fileUrl, formatBytes, modelById, modelsFor, type Backend, type ModelEntry, type Task } from '../models';
 import type { AlignResult, OptLevel, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
 import { lineAgreement, parseLrc } from '../lyrics/lrc';
+import { LrclibRateLimitError, lrclibSearchPageUrl, lyricsOf, rankResults, searchLrclib, type LrclibTrack } from '../lyrics/lrclib';
 import { LyricsCheck } from './lyrics-check';
 import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
 import { CancelledError, runStage } from './runner';
@@ -40,6 +41,9 @@ const ui = {
   lyrics: $<HTMLTextAreaElement>('lyrics'),
   lyricsQuery: $<HTMLInputElement>('lyrics-query'),
   lyricsSearch: $<HTMLAnchorElement>('lyrics-search'),
+  lyricsLookup: $<HTMLButtonElement>('lyrics-lookup'),
+  lyricsStatus: $('lyrics-status'),
+  lyricsResults: $('lyrics-results'),
   downloadSize: $('download-size'),
   run: $<HTMLButtonElement>('run'),
   cancel: $<HTMLButtonElement>('cancel'),
@@ -76,6 +80,7 @@ let lastRun: BenchRun | undefined;
 let stems: { vocals: [Float32Array, Float32Array]; instrumental: [Float32Array, Float32Array]; sampleRate: number } | undefined;
 const playerUrls: string[] = [];
 let lyricsCheck: LyricsCheck | undefined;
+let fileDuration: number | undefined;
 
 // ---------- storage helpers (localStorage may throw in private modes) ----------
 
@@ -559,6 +564,85 @@ function checkInterrupted(): void {
   ui.dismissInterrupted.onclick = () => (ui.interrupted.hidden = true);
 }
 
+// ---------- lyrics lookup ----------
+
+/** Duration from the file's metadata, without decoding it (used to rank LRCLIB results). */
+function readDuration(file: File): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    const audio = document.createElement('audio');
+    const url = URL.createObjectURL(file);
+    const done = (value?: number) => {
+      URL.revokeObjectURL(url);
+      resolve(value && Number.isFinite(value) ? value : undefined);
+    };
+    audio.preload = 'metadata';
+    audio.onloadedmetadata = () => done(audio.duration);
+    audio.onerror = () => done(undefined);
+    audio.src = url;
+  });
+}
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+async function lookupLyrics(): Promise<void> {
+  const query = ui.lyricsQuery.value.trim();
+  if (!query) {
+    ui.lyricsStatus.textContent = 'Type the title and artist first.';
+    return;
+  }
+  ui.lyricsLookup.disabled = true;
+  ui.lyricsStatus.textContent = 'Searching LRCLIB…';
+  ui.lyricsResults.replaceChildren();
+  try {
+    const results = rankResults(await searchLrclib(query), fileDuration).slice(0, 10);
+    ui.lyricsStatus.textContent = results.length
+      ? `${results.length} result${results.length > 1 ? 's' : ''}. Pick the one that matches your recording${fileDuration ? ` (your file: ${mmss(fileDuration)})` : ''}.`
+      : 'Nothing found. Try other words, or paste the lyrics by hand.';
+    for (const track of results) ui.lyricsResults.append(resultItem(track));
+    log(`LRCLIB: ${results.length} results for the search`);
+  } catch (error) {
+    ui.lyricsStatus.textContent = error instanceof LrclibRateLimitError ? error.message : `Search failed: ${(error as Error).message}. You can still paste lyrics by hand.`;
+  } finally {
+    ui.lyricsLookup.disabled = false;
+  }
+}
+
+function resultItem(track: LrclibTrack): HTMLLIElement {
+  const li = document.createElement('li');
+  const info = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = `${track.trackName} — ${track.artistName}`;
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const off = fileDuration !== undefined ? Math.abs(track.duration - fileDuration) : 0;
+  meta.textContent = `${track.albumName ?? 'unknown album'} · ${mmss(track.duration)}${off > 3 ? ' (different length)' : ''}`;
+  for (const [flag, label] of [
+    [!!track.syncedLyrics, 'synced'],
+    [!!track.hasWordSync, 'word-synced'],
+    [track.instrumental, 'instrumental'],
+  ] as const) {
+    if (!flag) continue;
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = label;
+    meta.append(tag);
+  }
+  info.append(title, meta);
+  const use = document.createElement('button');
+  use.type = 'button';
+  use.textContent = 'Use';
+  use.disabled = !lyricsOf(track);
+  use.onclick = () => {
+    ui.lyrics.value = lyricsOf(track);
+    for (const el of ui.lyricsResults.querySelectorAll('li.chosen')) el.classList.remove('chosen');
+    li.classList.add('chosen');
+    ui.lyricsStatus.textContent = `Using ${track.syncedLyrics ? 'synced' : 'plain'} lyrics: ${track.trackName} — ${track.artistName} (${track.albumName ?? 'unknown album'}).`;
+    log(`LRCLIB: using track ${track.id} (${track.syncedLyrics ? 'synced' : 'plain'})`);
+  };
+  li.append(info, use);
+  return li;
+}
+
 // ---------- wiring ----------
 
 async function init(): Promise<void> {
@@ -569,13 +653,20 @@ async function init(): Promise<void> {
   fillModels();
 
   ui.backend.onchange = fillModels;
-  const updateSearchLink = () => {
-    const q = ui.lyricsQuery.value.trim();
-    ui.lyricsSearch.href = q ? `https://lrclib.net/search/${encodeURIComponent(q)}` : 'https://lrclib.net/';
-  };
+  const updateSearchLink = () => (ui.lyricsSearch.href = lrclibSearchPageUrl(ui.lyricsQuery.value));
   ui.lyricsQuery.oninput = updateSearchLink;
+  ui.lyricsQuery.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void lookupLyrics();
+    }
+  };
+  ui.lyricsLookup.onclick = () => void lookupLyrics();
   ui.file.addEventListener('change', () => {
-    const name = ui.file.files?.[0]?.name;
+    const file = ui.file.files?.[0];
+    fileDuration = undefined;
+    if (file) void readDuration(file).then((d) => (fileDuration = d));
+    const name = file?.name;
     if (!name || ui.lyricsQuery.value.trim()) return;
     // A first guess from the file name; tags are read in Phase 1.
     ui.lyricsQuery.value = name.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]+/, '').replace(/[_]+/g, ' ').trim();

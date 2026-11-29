@@ -211,3 +211,25 @@ is the model's own working memory on one 7.8 s segment.
 **Consequence:** HTDemucs on WASM cannot fit a ~2 GB iPhone page. Confirmed on the owner's
 iPhone (iOS 18.7, no WebGPU): the tab was killed during separation twice. Phones without WebGPU
 need a different, lighter separator, or no on-device separation.
+
+## D15. Version 1 scope: no transcription; lyrics come from LRCLIB or the user
+
+Owner decision, 2026-11-29.
+
+- **Version 1 has no Whisper.** Lyrics come from an in-app LRCLIB search, a link to lrclib.net,
+  or pasting by hand. Transcription (brief Phase 4) moves to after v1.
+- **Why:**
+  - It is the least reliable stage: 15.5% WER for Whisper small on "Sailing", even on the
+    separated vocal.
+  - It is the largest optional download: 80–560 MB.
+  - It is the biggest memory user: about 1.2 GB of WASM plus 1.4 GB of GPU buffers on the
+    owner's Mac.
+  - Phase 0 showed the aligner times official lyrics very well.
+- **LRCLIB search runs inside the app,** on the user's request only. It sends only the search
+  words and ranks results locally by the file's duration. The website link stays as a
+  fallback.
+- **Synced (LRC) lyrics** are accepted from LRCLIB or pasted. Only their text is aligned; their
+  line times are hints and a measure of agreement, never final timing (brief §5). Some LRCLIB
+  entries are badly off for a given release: one "Sailing" entry starts 32 s early.
+- **Later:** LRCLIB entries with `hasWordSync` carry word timings (`lyricsfile`). They could
+  seed alignment in a later phase.
