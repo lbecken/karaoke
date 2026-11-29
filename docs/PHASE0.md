@@ -89,10 +89,14 @@ synthesised music, not real singing). The numbers describe this machine only.
     that sends no special headers, as GitHub Pages does. After the one-time reload the page was
     isolated, and stayed isolated on later loads with no reload loop.
 - **WebGPU,** checked for correctness only on Chromium's software adapter (SwiftShader, no
-  shader-f16):
-  - `demucs-fp32` produced valid (non-NaN) output for its first segment.
-  - `whisper-tiny-q8` transcribed.
-  - Speeds there are meaningless.
+  shader-f16). Speeds there are meaningless.
+  - `demucs-fp32` produced valid (non-NaN) output for its first segment. The full run was
+    stopped: about 9 minutes per segment.
+  - `whisper-tiny-q8` transcribed. On the full mix without separation it produced only "I'm
+    already in the right place.", compared with three nearly right lines from the vocal stem
+    on WASM.
+  - `mms-fa-q4` gave the same line starts as on WASM: 20, 20 and 60 ms.
+  - The GPU-buffer probe reported 392 MB for Whisper tiny and 767 MB for MMS q4.
 - **Disabling ORT's memory arena and memory pattern** did not lower Demucs' 2.4 GB WASM peak.
 
 ### Not verified (needs your devices)
