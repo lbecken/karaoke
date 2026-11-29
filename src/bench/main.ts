@@ -8,6 +8,7 @@ import { getEnvInfo, type EnvInfo } from '../metrics/env';
 import { MainMemorySampler } from '../metrics/main-memory';
 import { canRun, fileUrl, formatBytes, modelById, modelsFor, type Backend, type ModelEntry, type Task } from '../models';
 import type { AlignResult, OptLevel, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
+import { lineAgreement, parseLrc } from '../lyrics/lrc';
 import { LyricsCheck } from './lyrics-check';
 import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
 import { CancelledError, runStage } from './runner';
@@ -37,6 +38,8 @@ const ui = {
   alignWindow: $<HTMLSelectElement>('align-window'),
   language: $<HTMLSelectElement>('language'),
   lyrics: $<HTMLTextAreaElement>('lyrics'),
+  lyricsQuery: $<HTMLInputElement>('lyrics-query'),
+  lyricsSearch: $<HTMLAnchorElement>('lyrics-search'),
   downloadSize: $('download-size'),
   run: $<HTMLButtonElement>('run'),
   cancel: $<HTMLButtonElement>('cancel'),
@@ -413,6 +416,7 @@ async function start(): Promise<void> {
       align: ui.doAlign.checked ? ui.alignModel.value : 'off',
       alignWindowS: Number(ui.alignWindow.value),
       lyricsGiven: ui.lyrics.value.trim().length > 0,
+      lyricsSynced: false,
     },
     stages: [],
     outcome: 'running',
@@ -458,7 +462,10 @@ async function start(): Promise<void> {
     }
 
     if (ui.doAlign.checked && mono16) {
-      const lyrics = ui.lyrics.value.trim() || transcript;
+      // Pasted synced lyrics (LRC): align the text only; keep the line times as hints to compare.
+      const pasted = parseLrc(ui.lyrics.value);
+      run.config.lyricsSynced = pasted.timed;
+      const lyrics = pasted.lines.length ? pasted.lines.map((l) => l.text).join('\n') : transcript;
       if (!lyrics) {
         run.stages.push({ stage: 'align', status: 'error', wallMs: 0, notes: [], error: 'no lyrics: paste lyrics or enable transcription' });
         throw new Error('no lyrics to align');
@@ -467,6 +474,19 @@ async function start(): Promise<void> {
       const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, optLevel, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
       run.aligned = result.words;
       log(`Aligned ${result.words.length} words over ${result.frames} frames`);
+      if (pasted.timed) {
+        const lineStarts = pasted.lines.map((_, i) => result.words.find((w) => w.line === i)?.start);
+        const agreement = lineAgreement(lineStarts, pasted.lines.map((l) => l.time));
+        const record = run.stages[run.stages.length - 1];
+        if (agreement) {
+          const pct = (x: number) => `${Math.round(x * 100)}%`;
+          record.notes.push(
+            `vs LRC line times: ${agreement.lines} lines, offset ${agreement.medianOffset >= 0 ? '+' : ''}${agreement.medianOffset.toFixed(2)} s, ` +
+              `median error ${(agreement.medianError * 1000).toFixed(0)} ms after offset, ${pct(agreement.within200)} within 200 ms, ${pct(agreement.within500)} within 500 ms`,
+          );
+          render(run);
+        }
+      }
       lyricsCheck = new LyricsCheck(
         ui.check,
         stems ? { sampleRate: stems.sampleRate, main: stems.instrumental, vocals: stems.vocals } : { sampleRate: pcm.sampleRate, main: [pcm.left, pcm.right] },
@@ -549,6 +569,18 @@ async function init(): Promise<void> {
   fillModels();
 
   ui.backend.onchange = fillModels;
+  const updateSearchLink = () => {
+    const q = ui.lyricsQuery.value.trim();
+    ui.lyricsSearch.href = q ? `https://lrclib.net/search/${encodeURIComponent(q)}` : 'https://lrclib.net/';
+  };
+  ui.lyricsQuery.oninput = updateSearchLink;
+  ui.file.addEventListener('change', () => {
+    const name = ui.file.files?.[0]?.name;
+    if (!name || ui.lyricsQuery.value.trim()) return;
+    // A first guess from the file name; tags are read in Phase 1.
+    ui.lyricsQuery.value = name.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]+/, '').replace(/[_]+/g, ' ').trim();
+    updateSearchLink();
+  });
   for (const el of [ui.sepModel, ui.asrModel, ui.alignModel, ui.doSeparate, ui.doTranscribe, ui.doAlign]) el.addEventListener('change', () => void updateDownloadSize());
   ui.form.onsubmit = (event) => {
     event.preventDefault();

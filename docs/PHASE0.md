@@ -44,7 +44,10 @@ processing is viable on iPhone. No UI polish.
    once, to turn on cross-origin isolation.
 3. Pick a song you own, 3–5 minutes long, and keep the same song on every device. Paste its
    lyrics into the box if you can: alignment is then measured on real lyrics rather than
-   Whisper's transcript.
+   Whisper's transcript. **Find lyrics on LRCLIB** opens lrclib.net with the song name. If
+   LRCLIB has a *synced* version, paste that one, timestamps and all. The bench aligns only the
+   text and then reports how closely our line starts agree with LRCLIB's ("vs LRC line times"
+   in the align notes).
 4. Run the configurations below. After each run press **Copy results**, or at the end press
    **Copy all runs**, and send me the text.
 

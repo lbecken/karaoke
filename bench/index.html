@@ -85,9 +85,14 @@
             <option value="30">30</option>
           </select>
         </label>
-        <label class="stack">Lyrics for alignment (optional; if empty, the Whisper transcript is aligned)
+        <label class="stack">Lyrics for alignment (optional; plain or synced LRC; if empty, the Whisper transcript is aligned)
           <textarea id="lyrics" rows="5" spellcheck="false" placeholder="One line of lyrics per line"></textarea>
         </label>
+        <p class="buttons">
+          <input type="text" id="lyrics-query" aria-label="Search LRCLIB for" placeholder="Title and artist" />
+          <a id="lyrics-search" class="button" href="https://lrclib.net/" target="_blank" rel="noopener noreferrer">Find lyrics on LRCLIB</a>
+        </p>
+        <p class="hint">Opens lrclib.net in a new tab with only the words above. Copy the lyrics there and paste them here.</p>
         <p id="download-size" class="hint"></p>
         <p class="buttons">
           <button type="submit" id="run">Run</button>
