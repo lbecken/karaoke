@@ -9,6 +9,7 @@ import * as ort from 'onnxruntime-web/webgpu';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import type { Backend } from '../models';
+import type { OptLevel } from '../workers/protocol';
 
 export { ort };
 
@@ -38,7 +39,7 @@ export function configureOrt(threads = defaultThreads()): typeof ort {
 export async function createSession(
   model: Uint8Array,
   backend: Backend,
-  options: { forceCpuNodeNames?: string[]; gpuOutputs?: boolean } = {},
+  options: { forceCpuNodeNames?: string[]; gpuOutputs?: boolean; optLevel?: OptLevel } = {},
 ): Promise<ort.InferenceSession> {
   const executionProviders: ort.InferenceSession.ExecutionProviderConfig[] =
     backend === 'webgpu'
@@ -46,7 +47,7 @@ export async function createSession(
       : ['wasm'];
   return ort.InferenceSession.create(model, {
     executionProviders,
-    graphOptimizationLevel: 'all',
+    graphOptimizationLevel: resolveOptLevel(options.optLevel ?? 'auto', backend),
     ...(options.gpuOutputs && backend === 'webgpu' ? { preferredOutputLocation: 'gpu-buffer' as const } : {}),
   });
 }
@@ -55,4 +56,13 @@ export async function createSession(
 export async function tensorData(tensor: ort.Tensor): Promise<Float32Array> {
   const data = tensor.location === 'cpu' ? tensor.data : await tensor.getData(true);
   return data as Float32Array;
+}
+
+/**
+ * 'auto': 'all' on WebGPU, 'basic' on WASM. Measured on Demucs fp32 in WASM (headless Chromium,
+ * 4 threads): 'basic' ran ~20% faster than 'all' with the same ~2.4 GB peak. See DECISIONS D14.
+ */
+export function resolveOptLevel(level: OptLevel, backend: Backend): Exclude<OptLevel, 'auto'> {
+  if (level !== 'auto') return level;
+  return backend === 'wasm' ? 'basic' : 'all';
 }

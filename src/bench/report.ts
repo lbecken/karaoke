@@ -2,6 +2,7 @@
 
 import type { EnvInfo } from '../metrics/env';
 import type { MainMemoryPeak } from '../metrics/main-memory';
+import type { ProbeSample } from '../metrics/probe';
 import type { StageStats } from '../workers/protocol';
 
 export type StageName = 'decode' | 'separate' | 'prepare' | 'transcribe' | 'align';
@@ -15,6 +16,9 @@ export interface StageRecord {
   error?: string;
   main?: MainMemoryPeak;
   notes: string[];
+  /** Saved while running, so an interrupted run shows how far the stage got. */
+  progress?: string;
+  livePeak?: ProbeSample;
 }
 
 export interface BenchRun {
@@ -80,6 +84,10 @@ export function formatReport(run: BenchRun): string {
   for (const s of run.stages) {
     const extra = s.stats ? Object.entries(s.stats.extra).map(([k, v]) => `${k}=${v}`) : [];
     const notes = [...extra, ...s.notes];
+    if (s.status === 'running') {
+      if (s.progress) notes.push(`last progress: ${s.progress}`);
+      if (s.livePeak) notes.push(`peak so far: WASM ${mb(s.livePeak.wasmBytes)}, GPU buffers ${mb(s.livePeak.gpuPeakBytes)}`);
+    }
     if (s.error) notes.unshift(`ERROR: ${s.error}`);
     if (notes.length) lines.push(`  ${s.stage}: ${notes.join('; ')}`);
   }

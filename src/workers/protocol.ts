@@ -5,6 +5,7 @@ import type { Backend } from '../models';
 import type { ProbeSample } from '../metrics/probe';
 
 export type Phase = 'download' | 'load' | 'run';
+export type OptLevel = 'auto' | 'all' | 'extended' | 'basic' | 'disabled';
 
 export type FromWorker =
   | { type: 'progress'; phase: Phase; done: number; total: number; detail?: string }
@@ -31,6 +32,8 @@ export interface StageStats {
 export interface SeparateRequest {
   /** WASM threads; 0 = automatic. */
   threads: number;
+  /** ORT graph optimisation level; 'auto' picks per backend (see lib/ort.ts). */
+  optLevel: OptLevel;
   type: 'separate';
   modelId: string;
   backend: Backend;
@@ -47,6 +50,8 @@ export interface SeparateResult {
 export interface TranscribeRequest {
   /** WASM threads; 0 = automatic. */
   threads: number;
+  /** ORT graph optimisation level; 'auto' picks per backend (see lib/ort.ts). */
+  optLevel: OptLevel;
   type: 'transcribe';
   modelId: string;
   backend: Backend;
@@ -70,6 +75,8 @@ export interface TranscribeResult {
 export interface AlignRequest {
   /** WASM threads; 0 = automatic. */
   threads: number;
+  /** ORT graph optimisation level; 'auto' picks per backend (see lib/ort.ts). */
+  optLevel: OptLevel;
   type: 'align';
   modelId: string;
   backend: Backend;

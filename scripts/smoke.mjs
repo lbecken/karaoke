@@ -60,6 +60,7 @@ try {
   await page.selectOption('#limit', opt.limit);
   if (args.threads) await page.selectOption('#threads', args.threads);
   if (args.window) await page.selectOption('#align-window', args.window);
+  if (args.opt) await page.selectOption('#opt-level', args.opt);
   for (const [id, value, box] of [['#sep-model', opt.sep, '#do-separate'], ['#asr-model', opt.asr, '#do-transcribe'], ['#align-model', opt.align, '#do-align']]) {
     if (value === 'off') await page.uncheck(box);
     else await page.selectOption(id, value);

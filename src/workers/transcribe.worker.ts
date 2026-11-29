@@ -49,6 +49,7 @@ handle(async (data) => {
     revision: model.revision,
     device: request.backend,
     dtype: model.dtype as never,
+    ...(request.optLevel !== 'auto' ? { session_options: { graphOptimizationLevel: request.optLevel } } : {}),
     progress_callback: (event: { status: string; file?: string; loaded?: number; total?: number }) => {
       if (event.status === 'download') networkSeen = true;
       if (event.status === 'progress' && event.file) {
@@ -76,6 +77,7 @@ handle(async (data) => {
 
   const result: TranscribeResult = { text: '', words: [], chunks: [] };
   for (const [i, seg] of segments.entries()) {
+    progress('run', i, segments.length, `chunk ${i + 1}/${segments.length}`);
     const h1 = performance.now();
     const chunk = normalizeRms(request.audio.subarray(seg.start, seg.end), 0.1);
     const r0 = performance.now();
@@ -95,7 +97,6 @@ handle(async (data) => {
     }));
     result.words.push(...words);
     result.chunks.push({ start: offset, end: seg.end / 16000, text: out.text.trim(), ms: Math.round(ms) });
-    progress('run', i + 1, segments.length, `chunk ${i + 1}/${segments.length}`);
     probe.sample();
   }
   result.text = result.chunks.map((c) => c.text).join('\n');

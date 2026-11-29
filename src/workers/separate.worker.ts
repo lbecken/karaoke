@@ -40,6 +40,7 @@ handle(async (data) => {
         await createSession(bytes, request.backend, {
           forceCpuNodeNames: i === 0 ? model.forceCpuNodeNames : undefined,
           gpuOutputs: true,
+          optLevel: request.optLevel,
         }),
       );
       files.delete(piece.file); // let the download buffer be collected
@@ -77,8 +78,9 @@ handle(async (data) => {
     };
   } else {
     const bytes = files.values().next().value as Uint8Array;
-    const session = await createSession(bytes, request.backend);
+    const session = await createSession(bytes, request.backend, { optLevel: request.optLevel });
     files.clear();
+    progress('load', 1, 1);
     sessions.push(session);
     const mixName = session.inputNames.includes('mix') ? 'mix' : session.inputNames[0];
     const specName = session.inputNames.find((n) => n !== mixName)!;
@@ -105,6 +107,8 @@ handle(async (data) => {
   const starts = acc.segmentStarts;
   let firstSegmentMs = 0;
   for (const [s, start] of starts.entries()) {
+    // Reported before the work, so a crash report names the segment that was running.
+    progress('run', s, starts.length, `segment ${s + 1}/${starts.length}`);
     const h0 = performance.now();
     const left = StemAccumulator.slice(request.left, start);
     const right = StemAccumulator.slice(request.right, start);
@@ -123,9 +127,9 @@ handle(async (data) => {
     if (!Number.isFinite(x[0]) || !Number.isFinite(xt[0])) throw new Error(`Model produced NaN/Inf on segment ${s}`);
     acc.add(s, x, xt);
     stats.hostMs += performance.now() - r1;
-    progress('run', s + 1, starts.length, `segment ${s + 1}/${starts.length}`);
     probe.sample();
   }
+  progress('run', starts.length, starts.length, 'finishing');
   const f0 = performance.now();
   acc.finish();
   stats.hostMs += performance.now() - f0;

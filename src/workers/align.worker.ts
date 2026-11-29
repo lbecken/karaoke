@@ -26,7 +26,7 @@ handle(async (data) => {
 
   const t0 = performance.now();
   progress('load', 0, 1);
-  const session = await createSession(files.get(onnxPath)!, request.backend);
+  const session = await createSession(files.get(onnxPath)!, request.backend, { optLevel: request.optLevel });
   files.clear();
   stats.loadMs = performance.now() - t0;
   probe.sample();
@@ -54,6 +54,7 @@ handle(async (data) => {
   const logits = new Float32Array(frames * vocabSize);
   stats.hostMs += performance.now() - h0;
   for (const [i, w] of windows.entries()) {
+    progress('run', i, windows.length, `window ${i + 1}/${windows.length}`);
     const input = new ort.Tensor('float32', audio.slice(w.sampleStart, w.sampleEnd), [1, w.sampleEnd - w.sampleStart]);
     const r0 = performance.now();
     const out = await session.run({ [model.inputName ?? session.inputNames[0]]: input });
@@ -66,12 +67,12 @@ handle(async (data) => {
     if (w.localOffset + keep > localFrames) throw new Error(`Window ${i}: ${localFrames} frames, needed ${w.localOffset + keep}`);
     logits.set(values.subarray(w.localOffset * cols, (w.localOffset + keep) * cols), w.frameStart * cols);
     tensor.dispose();
-    progress('run', i + 1, windows.length, `window ${i + 1}/${windows.length}`);
     probe.sample();
   }
   await session.release();
 
   // Viterbi.
+  progress('run', windows.length, windows.length, 'Viterbi');
   const v0 = performance.now();
   logSoftmaxRows(logits, frames, vocabSize, allowed);
   const words = parseLyrics(request.lyrics);

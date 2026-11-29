@@ -188,3 +188,26 @@ the owner's jigsaw repo: CI on every push, and deploy on `main`.
 ## D13. Work on `main` without pull requests
 
 The owner asked for commits to go straight to `main`.
+
+## D14. ORT graph optimisation level per backend
+
+The bench now has a "Graph optimisation" option, passed to every session. Its default, `auto`,
+means `all` on WebGPU and `basic` on WASM.
+
+Measured on `demucs-fp32` with WASM, 4 threads, the 20 s fixture, in headless Chromium:
+
+| Level | Run time | Peak WASM memory |
+|---|---|---|
+| `all` | 28.5–31.4 s (four runs) | 2389 MB |
+| `extended` | 24.9 s | 2392 MB |
+| `basic` | 24.8 s | 2402 MB |
+| `disabled` | 25.1 s | 2458 MB |
+
+Disabling ORT's memory arena and memory pattern did not change the peak either. A model card
+(aruiki/stemstudio-htdemucs-onnx) reports 1.2 GB unoptimised vs 3.3 GB optimised, but that is a
+different graph. For this export, memory does not depend on the optimisation level: the 2.4 GB
+is the model's own working memory on one 7.8 s segment.
+
+**Consequence:** HTDemucs on WASM cannot fit a ~2 GB iPhone page. Confirmed on the owner's
+iPhone (iOS 18.7, no WebGPU): the tab was killed during separation twice. Phones without WebGPU
+need a different, lighter separator, or no on-device separation.

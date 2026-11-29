@@ -7,7 +7,7 @@ import { clearModelCache } from '../lib/model-cache';
 import { getEnvInfo, type EnvInfo } from '../metrics/env';
 import { MainMemorySampler } from '../metrics/main-memory';
 import { canRun, fileUrl, formatBytes, modelById, modelsFor, type Backend, type ModelEntry, type Task } from '../models';
-import type { AlignResult, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
+import type { AlignResult, OptLevel, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
 import { LyricsCheck } from './lyrics-check';
 import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
 import { CancelledError, runStage } from './runner';
@@ -27,6 +27,7 @@ const ui = {
   limit: $<HTMLSelectElement>('limit'),
   backend: $<HTMLSelectElement>('backend'),
   threads: $<HTMLSelectElement>('threads'),
+  optLevel: $<HTMLSelectElement>('opt-level'),
   doSeparate: $<HTMLInputElement>('do-separate'),
   doTranscribe: $<HTMLInputElement>('do-transcribe'),
   doAlign: $<HTMLInputElement>('do-align'),
@@ -288,12 +289,35 @@ async function runWorkerStage<T>(run: BenchRun, name: StageName, modelId: string
   const view = stageView(name);
   const sampler = new MainMemorySampler();
   sampler.start();
+  // Save progress at most once a second: if the browser kills the page (out of memory), the
+  // next load reports how far this stage got.
+  let lastSave = 0;
+  const saveSoon = () => {
+    const now = performance.now();
+    if (now - lastSave < 1000) return;
+    lastSave = now;
+    saveCurrent(run);
+  };
   try {
     const outcome = await runStage<T>(
       request,
       transfer,
       {
+        onProbe: (sample) => {
+          const p = record.livePeak ?? { wasmBytes: 0, gpuLiveBytes: 0, gpuPeakBytes: 0 };
+          record.livePeak = {
+            wasmBytes: Math.max(p.wasmBytes, sample.wasmBytes),
+            gpuLiveBytes: Math.max(p.gpuLiveBytes, sample.gpuLiveBytes),
+            gpuPeakBytes: Math.max(p.gpuPeakBytes, sample.gpuPeakBytes),
+          };
+          saveSoon();
+        },
         onProgress: (phase, done, total, detail) => {
+          record.progress = `${phase} ${phase === 'download' ? `${formatBytes(done)} / ${formatBytes(total)}` : `${done}/${total}`}${detail ? ` (${detail})` : ''}`;
+          if (phase !== 'download' || done === total) {
+            lastSave = 0; // phase changes are always saved
+          }
+          saveSoon();
           view.fraction = total > 0 ? done / total : 0;
           if (phase === 'run' && view.runStarted === undefined) {
             view.runStarted = performance.now();
@@ -372,6 +396,7 @@ async function start(): Promise<void> {
 
   const limit = Number(ui.limit.value);
   const threads = Number(ui.threads.value);
+  const optLevel = ui.optLevel.value as OptLevel;
   const run: BenchRun = {
     app: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
     startedAt: new Date().toISOString(),
@@ -380,6 +405,7 @@ async function start(): Promise<void> {
       backend,
       backendChoice: ui.backend.value,
       threads: threads || 'auto',
+      optLevel,
       limitS: limit || 'none',
       separate: ui.doSeparate.checked ? ui.sepModel.value : 'off',
       transcribe: ui.doTranscribe.checked ? ui.asrModel.value : 'off',
@@ -408,7 +434,7 @@ async function start(): Promise<void> {
     if (ui.doSeparate.checked) {
       const left = pcm.left.slice();
       const right = pcm.right.slice();
-      const result = await runWorkerStage<SeparateResult>(run, 'separate', ui.sepModel.value, { type: 'separate', modelId: ui.sepModel.value, backend, threads, left, right }, [left.buffer, right.buffer]);
+      const result = await runWorkerStage<SeparateResult>(run, 'separate', ui.sepModel.value, { type: 'separate', modelId: ui.sepModel.value, backend, threads, optLevel, left, right }, [left.buffer, right.buffer]);
       vocals = result.vocals;
       stems = { vocals: result.vocals, instrumental: result.instrumental, sampleRate: pcm.sampleRate };
       ui.listen.hidden = false;
@@ -425,7 +451,7 @@ async function start(): Promise<void> {
     let transcript = '';
     if (ui.doTranscribe.checked && mono16) {
       const audio = mono16.slice();
-      const result = await runWorkerStage<TranscribeResult>(run, 'transcribe', ui.asrModel.value, { type: 'transcribe', modelId: ui.asrModel.value, backend, threads, language: ui.language.value as 'en' | 'pt', audio }, [audio.buffer]);
+      const result = await runWorkerStage<TranscribeResult>(run, 'transcribe', ui.asrModel.value, { type: 'transcribe', modelId: ui.asrModel.value, backend, threads, optLevel, language: ui.language.value as 'en' | 'pt', audio }, [audio.buffer]);
       transcript = result.text;
       run.transcript = transcript;
       log(`Transcript:\n${transcript}`);
@@ -438,7 +464,7 @@ async function start(): Promise<void> {
         throw new Error('no lyrics to align');
       }
       const audio = mono16.slice();
-      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
+      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, optLevel, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
       run.aligned = result.words;
       log(`Aligned ${result.words.length} words over ${result.frames} frames`);
       lyricsCheck = new LyricsCheck(
