@@ -88,6 +88,7 @@ synthesised music, not real singing). The numbers describe this machine only.
   - through the service worker, with `dist/` served under `/karaoke/` by a plain static server
     that sends no special headers, as GitHub Pages does. After the one-time reload the page was
     isolated, and stayed isolated on later loads with no reload loop.
+  - on the live site, https://lbecken.github.io/karaoke/bench/, in headless Chromium.
 - **WebGPU,** checked for correctness only on Chromium's software adapter (SwiftShader, no
   shader-f16). Speeds there are meaningless.
   - `demucs-fp32` produced valid (non-NaN) output for its first segment. The full run was
@@ -104,7 +105,7 @@ synthesised music, not real singing). The numbers describe this machine only.
 - Any real GPU, any phone, Safari or Firefox.
 - `demucs-chain-fp16` and `demucs-fp16`: they need shader-f16, which SwiftShader lacks.
 - Whisper small and turbo; the q4f16 and int8 aligners.
-- Accuracy on real singing, and the live GitHub Pages deployment (Pages is not enabled yet).
+- Accuracy on real singing.
 
 ### Early warning for iPhone
 
