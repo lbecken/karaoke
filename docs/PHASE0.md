@@ -129,15 +129,20 @@ WebGPU (Metal 3, shader-f16 yes), 16 cores, cross-origin isolated. Two real song
   also takes 1.2 GB of WASM memory (the weights pass through it). Together that exceeds the
   ~2 GB iPhone page limit, so phones will need smaller models or a lower-memory ORT
   configuration.
-- **Alignment timing** was not checked by ear yet. The alignment check player was added after
-  these runs.
+- **Alignment timing** was checked by ear with the alignment check player on "Sailing", with the
+  official lyrics pasted. The owner's verdict: "works very well". Runs were deterministic:
+  identical word times across three runs.
+- **Aligner confidence is not a reliable error signal.** Correctly placed words scored as low as
+  0.03 ("to") and 0.29 ("paradise"). The editor's "look here" highlighting (Phase 5) should come
+  from Whisper's confidence, or from where Whisper's transcript disagrees with the lyrics, not
+  from the aligner alone.
 
 ### Not verified (needs your devices)
 
 - Any phone, Safari or Firefox.
 - `demucs-fp16` (single-file fp16).
 - Whisper turbo; the q4f16 and int8 aligners.
-- Alignment timing on real singing.
+- Alignment timing on real singing beyond one English song; Portuguese.
 
 ### Early warning for iPhone
 
