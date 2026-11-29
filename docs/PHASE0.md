@@ -83,7 +83,7 @@ synthesised music, not real singing). The numbers describe this machine only.
   to me and never let go. you". The second line is wrong and the final "you" is a hallucination.
   Phase 4 adds the filters.
 - **Network:** the only external hosts contacted were `huggingface.co` and `us.aws.cdn.hf.co`.
-- **Cross-origin isolation** worked both ways:
+- **Cross-origin isolation** worked in all three setups:
   - with headers from `vite preview`;
   - through the service worker, with `dist/` served under `/karaoke/` by a plain static server
     that sends no special headers, as GitHub Pages does. After the one-time reload the page was
