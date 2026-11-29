@@ -8,6 +8,7 @@ import { getEnvInfo, type EnvInfo } from '../metrics/env';
 import { MainMemorySampler } from '../metrics/main-memory';
 import { canRun, fileUrl, formatBytes, modelById, modelsFor, type Backend, type ModelEntry, type Task } from '../models';
 import type { AlignResult, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
+import { LyricsCheck } from './lyrics-check';
 import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
 import { CancelledError, runStage } from './runner';
 
@@ -55,6 +56,14 @@ const ui = {
   interruptedReport: $('interrupted-report'),
   copyInterrupted: $<HTMLButtonElement>('copy-interrupted'),
   dismissInterrupted: $<HTMLButtonElement>('dismiss-interrupted'),
+  check: {
+    section: $('check'),
+    play: $<HTMLButtonElement>('check-play'),
+    vocal: $<HTMLInputElement>('check-vocal'),
+    offset: $<HTMLInputElement>('check-offset'),
+    time: $('check-time'),
+    lyrics: $('check-lyrics'),
+  },
 };
 
 let env: EnvInfo;
@@ -62,6 +71,7 @@ let abort: AbortController | undefined;
 let lastRun: BenchRun | undefined;
 let stems: { vocals: [Float32Array, Float32Array]; instrumental: [Float32Array, Float32Array]; sampleRate: number } | undefined;
 const playerUrls: string[] = [];
+let lyricsCheck: LyricsCheck | undefined;
 
 // ---------- storage helpers (localStorage may throw in private modes) ----------
 
@@ -355,6 +365,8 @@ async function start(): Promise<void> {
   ui.stages.replaceChildren();
   ui.listen.hidden = true;
   stems = undefined;
+  lyricsCheck?.dispose();
+  lyricsCheck = undefined;
   for (const url of playerUrls.splice(0)) URL.revokeObjectURL(url);
   ui.players.replaceChildren();
 
@@ -429,6 +441,11 @@ async function start(): Promise<void> {
       const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
       run.aligned = result.words;
       log(`Aligned ${result.words.length} words over ${result.frames} frames`);
+      lyricsCheck = new LyricsCheck(
+        ui.check,
+        stems ? { sampleRate: stems.sampleRate, main: stems.instrumental, vocals: stems.vocals } : { sampleRate: pcm.sampleRate, main: [pcm.left, pcm.right] },
+        result.words,
+      );
     }
     run.outcome = 'complete';
   } catch (error) {

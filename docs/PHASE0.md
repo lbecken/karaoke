@@ -58,6 +58,9 @@ If a run fails, copy the report anyway. A failed or interrupted run is a result 
 
 5. Listen to the instrumental and vocals with **Prepare players**. Tell me if the separation
    sounds wrong (for example, silence, noise, or vocals left in).
+6. After a run that aligned lyrics, use **Check the alignment**. It plays the song and highlights
+   each word when the aligner says it is sung. Tell me where it is early, late or lost, giving
+   the time shown under the buttons.
 
 Downloads per configuration are roughly 0.5–1 GB the first time, so use Wi-Fi. **Delete
 downloaded models** frees the space.
@@ -100,12 +103,41 @@ synthesised music, not real singing). The numbers describe this machine only.
   - The GPU-buffer probe reported 392 MB for Whisper tiny and 767 MB for MMS q4.
 - **Disabling ORT's memory arena and memory pattern** did not lower Demucs' 2.4 GB WASM peak.
 
+## Owner runs
+
+### Laptop: Apple M4 Max, macOS 15.7.4, Chrome 156 (2026-11-29)
+
+WebGPU (Metal 3, shader-f16 yes), 16 cores, cross-origin isolated. Two real songs of about
+4 minutes. Configuration: `demucs-chain-fp16`, `whisper-small-fp32-q4`, `mms-fa-q4`, all on WebGPU.
+
+| Stage | First run (downloading) | Cached run (4:15 song) | Speed (cached) | Peak GPU buffers | Peak WASM |
+|---|---|---|---|---|---|
+| separate | 51.8 s | 15.5 s | 17x | 1433 MB | 90 MB |
+| transcribe | 62.4 s | 10.5 s | 31x | 1428–1499 MB | 1186 MB |
+| align | 40.9 s | 3.6 s | 80x | 1102–1279 MB | 599 MB |
+
+- **Whole pipeline:** about 30 s for a 4:15 song once the models are cached. Desktop WebGPU is
+  viable at the High tier.
+- **The fp16 Demucs chain** produced valid output on a real GPU.
+- **Whisper small** on the separated vocal of "Sailing" (Christopher Cross) got 13 of the first
+  84 words wrong (15.5% WER), checked against the official lyrics. That is in line with the
+  research.
+- **Separation:** host-side DSP (JavaScript STFT and iSTFT) was 4 s of the 15 s. In the first
+  run it was 21 s, which is unexplained: it may be the first-run JIT or contention with
+  caching. Watch this on phones.
+- **Phone memory risk:** every stage keeps about 1.1–1.5 GB of GPU buffers, and transcription
+  also takes 1.2 GB of WASM memory (the weights pass through it). Together that exceeds the
+  ~2 GB iPhone page limit, so phones will need smaller models or a lower-memory ORT
+  configuration.
+- **Alignment timing** was not checked by ear yet. The alignment check player was added after
+  these runs.
+
 ### Not verified (needs your devices)
 
-- Any real GPU, any phone, Safari or Firefox.
-- `demucs-chain-fp16` and `demucs-fp16`: they need shader-f16, which SwiftShader lacks.
-- Whisper small and turbo; the q4f16 and int8 aligners.
-- Accuracy on real singing.
+- Any phone, Safari or Firefox.
+- `demucs-fp16` (single-file fp16).
+- Whisper turbo; the q4f16 and int8 aligners.
+- Alignment timing on real singing.
 
 ### Early warning for iPhone
 

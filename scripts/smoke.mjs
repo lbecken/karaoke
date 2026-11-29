@@ -41,7 +41,7 @@ await new Promise((resolve, reject) => {
 
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined;
 const launchArgs = args['webgpu-flags'] ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--disable-vulkan-fallback-to-gl-for-testing'] : [];
-const browser = await chromium.launch({ proxy, args: launchArgs });
+const browser = await chromium.launch({ proxy, args: [...launchArgs, '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage();
 const external = new Set();
 page.context().on('request', (r) => {
@@ -87,6 +87,23 @@ try {
   writeFileSync('test-results/smoke-report.txt', report);
   writeFileSync('test-results/smoke-log.txt', await page.textContent('#log'));
   if (!report.includes('outcome: COMPLETE')) exitCode = 1;
+  if (await page.isVisible('#check')) {
+    // Alignment check player: play ~3.5 s and confirm words are highlighted by the audio clock.
+    await page.click('#check-play');
+    await page.waitForTimeout(3500);
+    const state = await page.evaluate(() => ({
+      time: document.getElementById('check-time').textContent,
+      now: [...document.querySelectorAll('#check-lyrics .word.now')].map((w) => w.textContent),
+      sung: document.querySelectorAll('#check-lyrics .word.sung').length,
+    }));
+    await page.locator('#check').screenshot({ path: 'test-results/check-player.png' });
+    await page.click('#check-play');
+    console.log(`Check player after 3.5 s: ${state.time} | now=${state.now.join(' ') || '-'} | sung=${state.sung}`);
+    if (state.sung + state.now.length === 0) {
+      console.error('Check player did not highlight any word');
+      exitCode = 1;
+    }
+  }
   const run = await page.evaluate(() => JSON.parse(localStorage.getItem('canta-bench-history') ?? '[]')[0]);
   writeFileSync('test-results/smoke-run.json', JSON.stringify(run, null, 2));
   // With the generated fixture, compare each line's first aligned word with the known start.

@@ -99,6 +99,22 @@
         <div id="players"></div>
       </section>
 
+      <section id="check" hidden>
+        <h2>Check the alignment</h2>
+        <p class="hint">
+          Plays the song with each word highlighted when the aligner says it is sung. Click a word to jump just
+          before it. Dotted words have low confidence. If everything is early or late by the same amount, adjust the
+          offset (positive = highlight later).
+        </p>
+        <p class="buttons">
+          <button type="button" id="check-play">Play</button>
+          <label class="inline">Guide vocal <input type="range" id="check-vocal" min="0" max="100" value="100" /></label>
+          <label class="inline">Offset (ms) <input type="number" id="check-offset" value="0" step="50" inputmode="numeric" /></label>
+        </p>
+        <p id="check-time" class="hint" aria-live="off"></p>
+        <div id="check-lyrics" class="lyrics"></div>
+      </section>
+
       <section>
         <h2>Results</h2>
         <pre id="report" class="report" aria-live="polite">No run yet.</pre>
