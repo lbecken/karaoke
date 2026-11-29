@@ -1,0 +1,758 @@
+{
+  "$comment": "Every model the app may download. URL = https://huggingface.co/<repo>/resolve/<revision>/<path>. See MODELS.md for licences.",
+  "version": 1,
+  "models": [
+    {
+      "id": "demucs-fp16",
+      "task": "separation",
+      "name": "HTDemucs v4, mixed fp16, one file",
+      "repo": "kreiners/htdemucs-fp16-web-onnx",
+      "revision": "6e6f405b2f5801ded610f4d8d7818f7efb9a17f8",
+      "license": "MIT",
+      "format": "demucs-monolith",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "standard",
+        "high"
+      ],
+      "notes": "Same graph as timcsy fp32, converted to mixed fp16. New (2026-11-25), single source for its quality claims.",
+      "files": [
+        {
+          "path": "htdemucs_fp16.onnx",
+          "bytes": 91721923,
+          "sha256": "a7c23067a532b30946d9f2a94b8a2c7e1c0f10d82dc1d9b05d3b5d3876c24077"
+        }
+      ],
+      "bytes": 91721923
+    },
+    {
+      "id": "demucs-chain-fp16",
+      "task": "separation",
+      "name": "HTDemucs v4, fp16, 21-piece chain (loukai)",
+      "repo": "monteslu/htdemucs-web-onnx",
+      "revision": "a4a57cc0cf707e5b9a3e6ad3c2c4b21fcbe608c1",
+      "license": "MIT",
+      "format": "demucs-chain",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "standard",
+        "high"
+      ],
+      "notes": "Production-proven in loukai on Chromium. Piece 0 needs 16 nodes pinned to CPU or the output is NaN.",
+      "forceCpuNodeNames": [
+        "/ReduceMean",
+        "/Sub",
+        "/Pow",
+        "/ReduceMean_1",
+        "/Clip",
+        "/Sqrt",
+        "/Add",
+        "/Div",
+        "/ReduceMean_2",
+        "/Sub_1",
+        "/Pow_1",
+        "/ReduceMean_3",
+        "/Clip_1",
+        "/Sqrt_1",
+        "/Add_1",
+        "/Div_1"
+      ],
+      "files": [
+        {
+          "path": "htdemucs_split_manifest.json",
+          "bytes": 5318,
+          "sha256": "3b8f5089fa43b9483b816c837d69a955aeb8d0fb88bc8a0b57b778c1e9005768"
+        },
+        {
+          "path": "htdemucs_p00.onnx",
+          "bytes": 28110,
+          "sha256": "dc981b294afd05180890334d7a1994bd01af049c828634f5e9589c996baf9342"
+        },
+        {
+          "path": "htdemucs_p01.onnx",
+          "bytes": 16551977,
+          "sha256": "a3dbe16bfa14cc438bc9906e7949658794d4df8a23260815d4ebc7bbaa0e2cba"
+        },
+        {
+          "path": "htdemucs_p02.onnx",
+          "bytes": 293808,
+          "sha256": "2dd65ec05b6d1b3eba32394b7c39c3081d7086542373a5011e01a414b4f8504e"
+        },
+        {
+          "path": "htdemucs_p03.onnx",
+          "bytes": 6207085,
+          "sha256": "e306ad650ef8f41c34f5c68b0f25fbc2d9944ebecc810dddfd00e96f9370bf82"
+        },
+        {
+          "path": "htdemucs_p04.onnx",
+          "bytes": 21052,
+          "sha256": "b67b06ddbacdce6d25f3c2390018b1c3cac81124e85e99abeaab223b7a5ea4bd"
+        },
+        {
+          "path": "htdemucs_p05.onnx",
+          "bytes": 36401,
+          "sha256": "72800f59b4897a8d4768ae89a60712c24c3b35528348b6d3298a53cceed1df2a"
+        },
+        {
+          "path": "htdemucs_p06.onnx",
+          "bytes": 293435,
+          "sha256": "3a13a16ba15a5a6b1afb99597ab4dc72333d002d634964017244b46fec14be7d"
+        },
+        {
+          "path": "htdemucs_p07.onnx",
+          "bytes": 6205601,
+          "sha256": "745602c473ea3887e483fd2ced4ed191356294c9591d0cf595c9cf048c81ebf1"
+        },
+        {
+          "path": "htdemucs_p08.onnx",
+          "bytes": 16789948,
+          "sha256": "9885a20cd42090b0033c2dc9be4f236b15e930896d0040caf684f0600402e0a0"
+        },
+        {
+          "path": "htdemucs_p09.onnx",
+          "bytes": 12663168,
+          "sha256": "c477f4ce84e2a936effab2a2c6260dba42a4062e02fddeb5f18afe1d2c757615"
+        },
+        {
+          "path": "htdemucs_p10.onnx",
+          "bytes": 12656234,
+          "sha256": "56cc39a9bb812a5cd4daefe0a0d903dc7b752866d88694b4e7063dcf764a6060"
+        },
+        {
+          "path": "htdemucs_p11.onnx",
+          "bytes": 12663251,
+          "sha256": "6bbb50b8afe31ea1dce6c9c2a5025d5dd35a05331841eeeade983ac443b21e09"
+        },
+        {
+          "path": "htdemucs_p12.onnx",
+          "bytes": 12655956,
+          "sha256": "857583f4618a255f675cb146aef3276cf3aca682a0df34c05c2913ef6197ed50"
+        },
+        {
+          "path": "htdemucs_p13.onnx",
+          "bytes": 22007636,
+          "sha256": "a72774f04ee131596066c9768f430f8671e85635a44b56972310e368a3a5f71b"
+        },
+        {
+          "path": "htdemucs_p14.onnx",
+          "bytes": 5149584,
+          "sha256": "90542229d4662c01e428282838d1b39b840dfce7f2081a4ac5157e7b6fd3b6e3"
+        },
+        {
+          "path": "htdemucs_p15.onnx",
+          "bytes": 884773,
+          "sha256": "e46d3a24d84627ed85b13328a07e2717a9ddfdfb7fe8e318739d08db022b97c3"
+        },
+        {
+          "path": "htdemucs_p16.onnx",
+          "bytes": 441716,
+          "sha256": "1f4acdec85a277613cc7929d4f51601ce0a58bee5f77034f437192b7a8db0d66"
+        },
+        {
+          "path": "htdemucs_p17.onnx",
+          "bytes": 184145,
+          "sha256": "396a306a69ab388eb4b6773106c10862bb3249808109144c2d8e9b49c1d28988"
+        },
+        {
+          "path": "htdemucs_p18.onnx",
+          "bytes": 43437,
+          "sha256": "488d9cb2672cb1211a719a9170c76eef1cf1d278d832f8a756ce4cfa85836346"
+        },
+        {
+          "path": "htdemucs_p19.onnx",
+          "bytes": 73203,
+          "sha256": "331d197571f917b752416592b3cc776ede027a87258adf461d65bfd5753db327"
+        },
+        {
+          "path": "htdemucs_p20.onnx",
+          "bytes": 30725,
+          "sha256": "b7acdfcda80ca8d1f23768af12ec8b93d5b46d5f3918629859380ee5d864777e"
+        }
+      ],
+      "bytes": 125886563
+    },
+    {
+      "id": "demucs-fp32",
+      "task": "separation",
+      "name": "HTDemucs v4, fp32, one file",
+      "repo": "timcsy/demucs-web-onnx",
+      "revision": "92e33df61cfc9eb820272aaa62d2ef6dcf4d950d",
+      "license": "MIT",
+      "format": "demucs-monolith",
+      "backends": [
+        "webgpu",
+        "wasm"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite",
+        "standard",
+        "high"
+      ],
+      "notes": "The original browser export. Works without shader-f16 and on WASM.",
+      "files": [
+        {
+          "path": "htdemucs_embedded.onnx",
+          "bytes": 180534758,
+          "sha256": "e5e425c17683f163a472462eb5f5a4ffcd11c31858d57fbd0833b012d8b88077"
+        }
+      ],
+      "bytes": 180534758
+    },
+    {
+      "id": "whisper-tiny-q8",
+      "task": "transcription",
+      "name": "Whisper tiny, q8",
+      "repo": "onnx-community/whisper-tiny_timestamped",
+      "revision": "517244293732ee2d58139af5814231b7e6830a0d",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "wasm",
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite"
+      ],
+      "dtype": {
+        "encoder_model": "q8",
+        "decoder_model_merged": "q8"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2243
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3772
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        },
+        {
+          "path": "onnx/encoder_model_quantized.onnx",
+          "bytes": 10097109,
+          "sha256": "d4397fbfed1975bb5dd1bedb748808367331c85293f54cbc927774728daec2b2"
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 30730264,
+          "sha256": "ced2053c1aa8ff7048927197416a5c169f50010e7b280e5d564b46a991fca011"
+        }
+      ],
+      "bytes": 43596876
+    },
+    {
+      "id": "whisper-base-q8",
+      "task": "transcription",
+      "name": "Whisper base, q8",
+      "repo": "onnx-community/whisper-base_timestamped",
+      "revision": "608c49e61301901684bc36cac8f74b95ff6b5a8e",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "wasm",
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite"
+      ],
+      "dtype": {
+        "encoder_model": "q8",
+        "decoder_model_merged": "q8"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2243
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3832
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282682
+        },
+        {
+          "path": "onnx/encoder_model_quantized.onnx",
+          "bytes": 23159167,
+          "sha256": "2714484ebe1bae7c1646e8eadb768bb9d415cf11763466d21f23039a29c62e6f"
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 53712708,
+          "sha256": "cf9a8d5bcddc0917a0078135b484cedcaf44f28909cd91910abd29dced9171db"
+        }
+      ],
+      "bytes": 79641437
+    },
+    {
+      "id": "whisper-base-fp32-q4",
+      "task": "transcription",
+      "name": "Whisper base, encoder fp32 + decoder q4",
+      "repo": "onnx-community/whisper-base_timestamped",
+      "revision": "608c49e61301901684bc36cac8f74b95ff6b5a8e",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite"
+      ],
+      "dtype": {
+        "encoder_model": "fp32",
+        "decoder_model_merged": "q4"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2243
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3832
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282682
+        },
+        {
+          "path": "onnx/encoder_model.onnx",
+          "bytes": 82451730,
+          "sha256": "7fcea817bb2be4d86729b521e5a7fcbec28fa743edfed67e882b33ff15852540"
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4.onnx",
+          "bytes": 123738327,
+          "sha256": "fc1902ce2e42c69b2346d8e2a98898c60c01da1e6a64ae90f41d22350ac7db13"
+        }
+      ],
+      "bytes": 208959619
+    },
+    {
+      "id": "whisper-small-q8",
+      "task": "transcription",
+      "name": "Whisper small, q8",
+      "repo": "onnx-community/whisper-small_timestamped",
+      "revision": "65caa70f294b46e1c33ff820aae6b16d048ab818",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "wasm",
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "standard"
+      ],
+      "dtype": {
+        "encoder_model": "q8",
+        "decoder_model_merged": "q8"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2227
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3893
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        },
+        {
+          "path": "onnx/encoder_model_quantized.onnx",
+          "bytes": 92240498,
+          "sha256": "9f5635b596e6084045c7426ca6f6f99db8ce606ea895397c3b4a3c0aa3f9b070"
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 156795750,
+          "sha256": "c831996a6d5a535cf17447b0d7ecc36da6b72696e6fb906852ba6136b9199abb"
+        }
+      ],
+      "bytes": 251805856
+    },
+    {
+      "id": "whisper-small-fp32-q4",
+      "task": "transcription",
+      "name": "Whisper small, encoder fp32 + decoder q4",
+      "repo": "onnx-community/whisper-small_timestamped",
+      "revision": "65caa70f294b46e1c33ff820aae6b16d048ab818",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "standard"
+      ],
+      "dtype": {
+        "encoder_model": "fp32",
+        "decoder_model_merged": "q4"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2227
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3893
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        },
+        {
+          "path": "onnx/encoder_model.onnx",
+          "bytes": 352791798,
+          "sha256": "c0908c1ef2326f5487d1f77e56c6925f910ae56c87fa269ed885682ac851e588"
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4.onnx",
+          "bytes": 233421212,
+          "sha256": "333bf5560a548e89b03abab5c4d33a7057129b08782707cebcbdf25b63588915"
+        }
+      ],
+      "bytes": 588982618
+    },
+    {
+      "id": "whisper-small-fp16-q4f16",
+      "task": "transcription",
+      "name": "Whisper small, encoder fp16 + decoder q4f16",
+      "repo": "onnx-community/whisper-small_timestamped",
+      "revision": "65caa70f294b46e1c33ff820aae6b16d048ab818",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "standard"
+      ],
+      "dtype": {
+        "encoder_model": "fp16",
+        "decoder_model_merged": "q4f16"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2227
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3893
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        },
+        {
+          "path": "onnx/encoder_model_fp16.onnx",
+          "bytes": 176483570,
+          "sha256": "ce444cbfbc96f079c861f696633d44ba4b48190916a078ddc5f56fce3d4509f9"
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4f16.onnx",
+          "bytes": 145778021,
+          "sha256": "708b42858883a7edc9a3edaf182dd4fa7a78af6963ea5a881decb6024acb1bd9"
+        }
+      ],
+      "bytes": 325031199
+    },
+    {
+      "id": "whisper-turbo-q4f16",
+      "task": "transcription",
+      "name": "Whisper large-v3-turbo, q4f16",
+      "repo": "onnx-community/whisper-large-v3-turbo_timestamped",
+      "revision": "b3f77bf9a8c4d5ea3415827033d1ffea7955fd9a",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "high"
+      ],
+      "dtype": {
+        "encoder_model": "q4f16",
+        "decoder_model_merged": "q4f16"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 1330
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3797
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 340
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480645
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282843
+        },
+        {
+          "path": "onnx/encoder_model_q4f16.onnx",
+          "bytes": 370035242,
+          "sha256": "65261f977474ce30e46ed2c2b885e8ef68ef917941f78af48b098b86fad1adaa"
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4f16.onnx",
+          "bytes": 193566135,
+          "sha256": "617e5b4f91ca190c43fa4d3bd2e671cfbee19c9a6ac4890f0a4bbaf658f00cf4"
+        }
+      ],
+      "bytes": 566370332
+    },
+    {
+      "id": "whisper-turbo-fp16-q4",
+      "task": "transcription",
+      "name": "Whisper large-v3-turbo, encoder fp16 + decoder q4",
+      "repo": "onnx-community/whisper-large-v3-turbo_timestamped",
+      "revision": "b3f77bf9a8c4d5ea3415827033d1ffea7955fd9a",
+      "license": "MIT",
+      "format": "transformers.js",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "high"
+      ],
+      "dtype": {
+        "encoder_model": "fp16",
+        "decoder_model_merged": "q4"
+      },
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 1330
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3797
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 340
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480645
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282843
+        },
+        {
+          "path": "onnx/encoder_model_fp16.onnx",
+          "bytes": 1274403767,
+          "sha256": "45ff31e8776048fe802d293375060f3b801763c33393066a7e997c77604b5d10"
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4.onnx",
+          "bytes": 334207912,
+          "sha256": "6bf129462f6bc8722726291e3fdbd8bc07000f66336b4ef1387d5d8d636f4186"
+        }
+      ],
+      "bytes": 1611380634
+    },
+    {
+      "id": "mms-fa-q4",
+      "task": "alignment",
+      "name": "MMS forced aligner (300M), q4",
+      "repo": "onnx-community/mms-300m-1130-forced-aligner-ONNX",
+      "revision": "2100fb247d8e43962eef24491597fbeb8b469531",
+      "license": "CC-BY-NC-4.0",
+      "format": "mms-ctc",
+      "backends": [
+        "wasm",
+        "webgpu"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite",
+        "standard",
+        "high"
+      ],
+      "languages": [
+        "*"
+      ],
+      "inputName": "input_values",
+      "frameSamples": 320,
+      "receptiveField": 400,
+      "files": [
+        {
+          "path": "vocab.json",
+          "bytes": 351,
+          "sha256": "0ff83fc9d044537f7c72d92db15b04917f1e50cada799957963bca61e4305971"
+        },
+        {
+          "path": "onnx/model_q4.onnx",
+          "bytes": 241459144,
+          "sha256": "b6ebc85a3c80059474f14747b8e72f944b49238d32a1c413b9b958e618e204b2"
+        }
+      ],
+      "bytes": 241459495
+    },
+    {
+      "id": "mms-fa-q4f16",
+      "task": "alignment",
+      "name": "MMS forced aligner (300M), q4f16",
+      "repo": "onnx-community/mms-300m-1130-forced-aligner-ONNX",
+      "revision": "2100fb247d8e43962eef24491597fbeb8b469531",
+      "license": "CC-BY-NC-4.0",
+      "format": "mms-ctc",
+      "backends": [
+        "webgpu"
+      ],
+      "requires": {
+        "shaderF16": true
+      },
+      "tiers": [
+        "standard",
+        "high"
+      ],
+      "languages": [
+        "*"
+      ],
+      "inputName": "input_values",
+      "frameSamples": 320,
+      "receptiveField": 400,
+      "files": [
+        {
+          "path": "vocab.json",
+          "bytes": 351,
+          "sha256": "0ff83fc9d044537f7c72d92db15b04917f1e50cada799957963bca61e4305971"
+        },
+        {
+          "path": "onnx/model_q4f16.onnx",
+          "bytes": 196703176,
+          "sha256": "d02ba7644216c7ecf9c0189c5ee8fbebccf58e25246e69cf20e2ba21356c75ad"
+        }
+      ],
+      "bytes": 196703527
+    },
+    {
+      "id": "mms-fa-int8",
+      "task": "alignment",
+      "name": "MMS forced aligner (300M), int8",
+      "repo": "onnx-community/mms-300m-1130-forced-aligner-ONNX",
+      "revision": "2100fb247d8e43962eef24491597fbeb8b469531",
+      "license": "CC-BY-NC-4.0",
+      "format": "mms-ctc",
+      "backends": [
+        "wasm"
+      ],
+      "requires": {},
+      "tiers": [
+        "lite",
+        "standard"
+      ],
+      "languages": [
+        "*"
+      ],
+      "inputName": "input_values",
+      "frameSamples": 320,
+      "receptiveField": 400,
+      "files": [
+        {
+          "path": "vocab.json",
+          "bytes": 351,
+          "sha256": "0ff83fc9d044537f7c72d92db15b04917f1e50cada799957963bca61e4305971"
+        },
+        {
+          "path": "onnx/model_quantized.onnx",
+          "bytes": 317341762,
+          "sha256": "dc79e3bd48bffa9b4fb850d6195710d4eeb13e2fdf1f521eccbca512ab530254"
+        }
+      ],
+      "bytes": 317342113
+    }
+  ]
+}

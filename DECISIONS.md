@@ -1,0 +1,182 @@
+# Decisions
+
+Each significant choice, the alternatives, and why. Newest last. "Verified" means it was run;
+everything else is a reasoned choice still to be confirmed by measurement.
+
+## D1. Stack: TypeScript + Vite, React from Phase 1, no PixiJS
+
+- **Chosen:** TypeScript and Vite. Phase 0 uses plain DOM code (a bare page, as the brief asks).
+  React arrives in Phase 1 for the library, processing, editor and settings screens.
+- **Considered:** PixiJS (used by the owner's jigsaw app). PixiJS is a 2D WebGL/WebGPU renderer.
+  It would sit next to TypeScript and Vite, not replace them. The real choice is DOM/React versus
+  a canvas scene graph.
+- **Why not PixiJS:**
+  - Most of Canta is ordinary UI: file picking, lists, progress, settings, and a lyrics text
+    editor. On a canvas we would rebuild text input, selection, scrolling, focus, screen-reader
+    support and i18n text layout, all of which the DOM gives for free. The brief requires
+    keyboard operation and accessibility.
+  - The player shows two lines of text, a highlight sweep and one ball. CSS transforms driven
+    from `requestAnimationFrame` can do this at 60 fps. DOM text stays sharp at any size,
+    which matters for reading from a few metres away.
+  - The GPU is already busy with inference. A second WebGPU or WebGL user adds memory pressure,
+    and iPhone is the tight target.
+- **Revisit** in Phase 3 only if a measured DOM player drops frames on a phone. If so, PixiJS
+  (or a plain canvas) can be one component inside React for the ball layer.
+
+## D2. Toolchain versions (pinned exactly)
+
+Vite 8.4.0, TypeScript 7.0.2 (the native compiler; it typechecks this code base without changes),
+Vitest 5.1.2, onnxruntime-web 1.31.1, @huggingface/transformers 4.3.2.
+
+- transformers.js 4.3.2 pins `onnxruntime-web` to `1.31.0-dev.20260914`. Two copies of ORT
+  would mean two ~28 MB WASM binaries and separate `env` objects.
+- **Chosen:** an npm `overrides` entry makes transformers.js use our 1.31.1. `onnxruntime-common`
+  1.31.1 is also pinned, because transformers.js imports `Tensor` from it without declaring it,
+  and hoisting otherwise picked 1.30.0 from `onnxruntime-node`.
+- **Risk:** transformers.js was released against the dev build, not 1.31.1. The Phase 0 runs
+  check this. Fallback: pin our ORT to the same dev build.
+
+## D3. One self-hosted ORT binary, no CDN
+
+The `onnxruntime-web/webgpu` bundle runs both the WebGPU and WASM execution providers from one
+file, `ort-wasm-simd-threaded.asyncify.wasm` (28.7 MB, about 7.3 MB gzipped). Vite emits it with
+a content hash.
+
+transformers.js points ORT at cdn.jsdelivr.net when `wasmPaths` is unset at import time.
+`src/lib/ort.ts` sets it while the module loads, and every worker imports that module before
+transformers.js. This keeps the "only Hugging Face and LRCLIB" network rule. The smoke test
+checks it.
+
+## D4. Cross-origin isolation with our own service worker
+
+GitHub Pages cannot set COOP/COEP headers. `public/sw.js` adds them to same-origin responses,
+using coi-serviceworker's approach (MIT). `public/coi.js` registers it and reloads once,
+guarded by `sessionStorage` so it can never loop.
+
+- **COEP:** `require-corp`, not `credentialless`. Safari lacks `credentialless`, and every
+  cross-origin request Canta makes is a CORS `fetch()`. Verified with curl: Hugging Face
+  (every redirect hop, including the CDN) and LRCLIB send `Access-Control-Allow-Origin`.
+- **One worker, not the vendored script:** a scope can have only one service worker. Offline
+  caching (Phase 6) will be added to this same file.
+- The dev and preview servers send the headers directly.
+
+## D5. One fresh Web Worker per stage
+
+Each stage runs in a new worker that is terminated when the stage ends. WASM memory never
+shrinks, and disposing sessions does not reliably release it. Terminating the worker is the only
+dependable way to free it, which is how "one model at a time" is enforced.
+
+## D6. Vocal separation: three HTDemucs exports behind one DSP
+
+All three exports in `models.json` use the same contract: STFT and iSTFT run in JavaScript, and
+the graph takes `mix` plus the complex spectrogram. Standard exports with the STFT inside the
+graph fail on WebGPU (ScatterND).
+
+- The DSP (`src/separation/demucs-dsp.ts`) is our own implementation of the parameters used by
+  timcsy/demucs-web (MIT).
+- loukai (AGPL-3.0) was read for facts (piece-0 CPU node list, f16 requirement) but no code
+  was copied.
+- **Efficiency:**
+  - Left and right are transformed in one complex FFT.
+  - The three accompaniment spectrograms are summed before the inverse STFT (it is linear), so
+    each segment needs two inverse transforms instead of four.
+  - Overlap weights are computed rather than stored, which saves 40 MB on a 4-minute song.
+- **Instrumental = drums + bass + other** (as the brief says), not mix − vocals.
+- Demucs drops two STFT frames at each segment edge, so about 1.5k samples at each edge are
+  attenuated. The overlap fades hide this. Tests check reconstruction on segment interiors.
+- **Variants, all MIT:**
+  - Proven fp16 chain (`demucs-chain-fp16`): 21 graphs, needs `shader-f16`.
+  - New single-file fp16 (`demucs-fp16`).
+  - fp32 (`demucs-fp32`): the only one that runs without `shader-f16` or on WASM.
+  - Phase 0 measures which to keep per tier.
+- **Later candidate:** the Mel-Band RoFormer "kara2" model (Apache-2.0) separates lead from
+  backing vocals, which fixes the brief's "backing vocals are removed" limitation. Not in
+  Phase 0. Its desktop GPU use, about 1.2 GB per window, makes it a High-tier option at most.
+
+## D7. Whisper via transformers.js, `_timestamped` models, loudness chunks
+
+- **`_timestamped` exports only.** Only these return the cross-attentions that word timestamps
+  need. Plain `onnx-community/whisper-*` repos cannot give word times.
+- **Chunking:** the transcribe worker cuts the vocal stem at silences into chunks of at most
+  28 s (`src/audio/segment.ts`) and skips silent regions. Each chunk is normalised and sent as
+  one pipeline call with the language forced. Fixed 30 s windows are never used.
+- **Leak workaround:** transformers.js 4.3.2 leaks the KV cache in word-timestamp mode on
+  WebGPU (issue #1967, fix in PR #1968, not released). `transcribe.worker.ts` patches
+  `generate()` to dispose it. Remove the patch once the fix ships.
+- **Known bias:** word times reportedly come out about 0.28 s late (PR #1809, disputed).
+  Alignment, not Whisper, provides the final timing, so this matters little.
+- **Per-word confidence:** deferred to Phase 4. transformers.js has no scores API. The plan is
+  a custom `LogitsProcessor` with direct `model.generate()` calls, which gives the same
+  per-token probability that openai/whisper averages per word.
+- **No dependency on `@remotion/whisper-webgpu`:** it pins transformers 4.2.0, is WebGPU-only,
+  downloads from its own mirror, and returns no confidence. We use it as a reference only.
+
+## D8. Forced alignment: MMS (CC-BY-NC) with our own Viterbi
+
+- **Model:** `onnx-community/mms-300m-1130-forced-aligner-ONNX`, in q4 (WASM and WebGPU),
+  q4f16 (WebGPU with f16) and int8 (WASM).
+- **Not PotLyrics' `mms.onnx`.** It is per-channel int8 and reportedly accurate, but its repo
+  has no licence and no source. If 4-bit accuracy proves too low, it is the next thing to try.
+- **Input:** the whole vocal stem is normalised once (zero mean, unit variance). Per-window
+  normalisation would amplify silent windows into noise.
+- **Windows:** 20 s, with 2 s of context on each side that is cropped after inference. The
+  frame grid is global (frame g always covers samples g·320 … g·320+400), so windows join
+  without seams. Attention memory grows with the square of the window length, so phones may
+  need 15 s.
+- **Vocabulary:** `<pad>`, `</s>` and `<unk>` are excluded from the softmax, as torchaudio's
+  `MMS_FA` bundle does.
+- **Viterbi:** one global CTC Viterbi over the song, with 1-byte back-pointers
+  (`src/align/ctc.ts`). That is about 36 MB for a 4-minute song with 1,500 characters.
+- **Star tokens** go at the start, at each line break and at the end, to absorb ad-libs and
+  backing vocals.
+- **Deviation from torchaudio:** torchaudio gives the star log-probability 0. That makes star
+  frames free, so the star eats the first frames of the next word and delays its onset. A test
+  shows this. We use log(0.5).
+- **Romanisation:**
+  - NFKD, then strip combining marks, then lowercase, then keep a–z and `'`. This equals
+    uroman for Latin-script English and Portuguese.
+  - Digits are dropped for now. Spelling out numbers per language comes in Phase 2.
+  - Words without alignable characters get interpolated times.
+- **Commercial replacements** are listed in MODELS.md.
+
+## D9. Measuring memory
+
+No browser exposes a page's real memory use on every platform. Phase 0 reports what can be seen:
+
+- **WASM memory:** the worker instruments `WebAssembly.Memory` and `instantiate*`. Memory only
+  grows, so the final size is also the peak.
+- **WebGPU buffers:** the worker wraps `GPUDevice.createBuffer` and `GPUBuffer.destroy` to count
+  live buffer bytes. This is a lower bound: no textures, no driver overhead.
+- **Chromium only:** `performance.memory` (page JS heap) and
+  `performance.measureUserAgentSpecificMemory()` (the whole page including workers, when
+  isolated).
+- **Safari has none of these,** so on iPhone the real signal is whether the page survives. A
+  marker in `localStorage` records the running stage. If the tab is killed and reloads, the
+  page reports which stage was running.
+
+## D10. Resampling in TypeScript
+
+`src/audio/resample.ts` is a Kaiser-windowed sinc resampler with a polyphase table: 44.1 kHz to
+16 kHz is 160/441. It runs in workers and in Node tests. OfflineAudioContext would not: it is
+unavailable in workers, and Safari's sample-rate limits for it are unclear.
+
+## D11. Model downloads
+
+- **Our models** (separation, alignment) are fetched by `src/lib/model-cache.ts`. It reports
+  progress, checks size and SHA-256 from `models.json`, and caches in the Cache API
+  (`canta-models-v1`), keyed by URL with a pinned revision.
+- **Whisper** is fetched and cached by transformers.js (`transformers-cache`). Its revision is
+  pinned, but it does not verify checksums.
+- The page shows the size still to download, asks for confirmation on phones and tablets, and
+  calls `navigator.storage.persist()` before downloading.
+- OPFS was not needed for Phase 0. It is the likely home of stored stems in Phase 1.
+
+## D12. Phase 0 is deployed to Pages
+
+The brief places Pages deployment in Phase 1. It was moved forward because the owner has to open
+the benchmark on an Android phone and an iPhone, which needs an HTTPS URL. The workflows follow
+the owner's jigsaw repo: CI on every push, and deploy on `main`.
+
+## D13. Work on `main` without pull requests
+
+The owner asked for commits to go straight to `main`.

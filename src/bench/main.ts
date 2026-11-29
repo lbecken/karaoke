@@ -1,0 +1,533 @@
+/** Phase 0 benchmark page controller. Deliberately plain DOM code: no UI polish in Phase 0. */
+
+import { decodeFile } from '../audio/decode';
+import { downmixToMono, encodeWav } from '../audio/pcm';
+import { resample } from '../audio/resample';
+import { clearModelCache } from '../lib/model-cache';
+import { getEnvInfo, type EnvInfo } from '../metrics/env';
+import { MainMemorySampler } from '../metrics/main-memory';
+import { canRun, fileUrl, formatBytes, modelById, modelsFor, type Backend, type ModelEntry, type Task } from '../models';
+import type { AlignResult, SeparateResult, TranscribeResult, WorkerRequest } from '../workers/protocol';
+import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
+import { CancelledError, runStage } from './runner';
+
+declare const __APP_VERSION__: string;
+declare const __APP_COMMIT__: string;
+
+const CURRENT_KEY = 'canta-bench-current';
+const HISTORY_KEY = 'canta-bench-history';
+const HISTORY_MAX = 20;
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const ui = {
+  env: $('env'),
+  form: $<HTMLFormElement>('form'),
+  file: $<HTMLInputElement>('file'),
+  limit: $<HTMLSelectElement>('limit'),
+  backend: $<HTMLSelectElement>('backend'),
+  doSeparate: $<HTMLInputElement>('do-separate'),
+  doTranscribe: $<HTMLInputElement>('do-transcribe'),
+  doAlign: $<HTMLInputElement>('do-align'),
+  sepModel: $<HTMLSelectElement>('sep-model'),
+  asrModel: $<HTMLSelectElement>('asr-model'),
+  alignModel: $<HTMLSelectElement>('align-model'),
+  alignWindow: $<HTMLSelectElement>('align-window'),
+  language: $<HTMLSelectElement>('language'),
+  lyrics: $<HTMLTextAreaElement>('lyrics'),
+  downloadSize: $('download-size'),
+  run: $<HTMLButtonElement>('run'),
+  cancel: $<HTMLButtonElement>('cancel'),
+  clearCache: $<HTMLButtonElement>('clear-cache'),
+  stages: $('stages'),
+  listen: $('listen'),
+  makeAudio: $<HTMLButtonElement>('make-audio'),
+  players: $('players'),
+  report: $('report'),
+  copy: $<HTMLButtonElement>('copy'),
+  copyAll: $<HTMLButtonElement>('copy-all'),
+  historyCount: $('history-count'),
+  downloadJson: $<HTMLButtonElement>('download-json'),
+  clearHistory: $<HTMLButtonElement>('clear-history'),
+  log: $('log'),
+  interrupted: $('interrupted'),
+  interruptedText: $('interrupted-text'),
+  interruptedReport: $('interrupted-report'),
+  copyInterrupted: $<HTMLButtonElement>('copy-interrupted'),
+  dismissInterrupted: $<HTMLButtonElement>('dismiss-interrupted'),
+};
+
+let env: EnvInfo;
+let abort: AbortController | undefined;
+let lastRun: BenchRun | undefined;
+let stems: { vocals: [Float32Array, Float32Array]; instrumental: [Float32Array, Float32Array]; sampleRate: number } | undefined;
+const playerUrls: string[] = [];
+
+// ---------- storage helpers (localStorage may throw in private modes) ----------
+
+function readJson<T>(key: string): T | undefined {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable: the run still works, it just can't survive a crash */
+  }
+}
+
+function history(): BenchRun[] {
+  return readJson<BenchRun[]>(HISTORY_KEY) ?? [];
+}
+
+function pushHistory(run: BenchRun): void {
+  const all = [run, ...history()].slice(0, HISTORY_MAX);
+  writeJson(HISTORY_KEY, all);
+  ui.historyCount.textContent = String(all.length);
+}
+
+// ---------- logging ----------
+
+function log(text: string, level = 'info'): void {
+  const time = new Date().toISOString().slice(11, 23);
+  ui.log.textContent += `${time} ${level === 'info' ? '' : level.toUpperCase() + ' '}${text}\n`;
+  if (ui.log.textContent!.length > 200_000) ui.log.textContent = ui.log.textContent!.slice(-150_000);
+}
+
+// ---------- backend and model selection ----------
+
+const hasF16 = () => env.gpu.features?.includes('shader-f16') ?? false;
+
+function resolveBackend(): Backend {
+  const choice = ui.backend.value;
+  if (choice === 'webgpu' || choice === 'wasm') return choice;
+  return env.gpu.available ? 'webgpu' : 'wasm';
+}
+
+const isMobile = () => env.isIOS || env.isAndroid;
+
+function preferences(task: Task, backend: Backend): string[] {
+  if (task === 'separation') return ['demucs-chain-fp16', 'demucs-fp16', 'demucs-fp32'];
+  if (task === 'alignment') return backend === 'webgpu' ? ['mms-fa-q4', 'mms-fa-q4f16'] : ['mms-fa-q4', 'mms-fa-int8'];
+  if (isMobile() || backend === 'wasm') return ['whisper-base-q8', 'whisper-tiny-q8'];
+  return ['whisper-small-fp32-q4', 'whisper-small-q8', 'whisper-base-q8'];
+}
+
+function whyNot(model: ModelEntry, backend: Backend): string {
+  if (!model.backends.includes(backend)) return `not for ${backend}`;
+  if (model.requires.shaderF16 && !hasF16()) return 'needs shader-f16';
+  return '';
+}
+
+function fillSelect(select: HTMLSelectElement, task: Task): void {
+  const backend = resolveBackend();
+  const previous = select.value;
+  select.replaceChildren();
+  for (const model of modelsFor(task)) {
+    const option = document.createElement('option');
+    option.value = model.id;
+    const reason = whyNot(model, backend);
+    option.textContent = `${model.name} — ${formatBytes(model.bytes)}${reason ? ` (${reason})` : ''}`;
+    option.disabled = !!reason;
+    select.append(option);
+  }
+  const runnable = (id: string) => {
+    try {
+      return canRun(modelById(id), backend, hasF16());
+    } catch {
+      return false;
+    }
+  };
+  const pick = (previous && runnable(previous) ? previous : undefined) ?? preferences(task, backend).find(runnable) ?? modelsFor(task).find((m) => runnable(m.id))?.id;
+  if (pick) select.value = pick;
+}
+
+function fillModels(): void {
+  fillSelect(ui.sepModel, 'separation');
+  fillSelect(ui.asrModel, 'transcription');
+  fillSelect(ui.alignModel, 'alignment');
+  void updateDownloadSize();
+}
+
+function selectedModels(): ModelEntry[] {
+  const out: ModelEntry[] = [];
+  if (ui.doSeparate.checked && ui.sepModel.value) out.push(modelById(ui.sepModel.value));
+  if (ui.doTranscribe.checked && ui.asrModel.value) out.push(modelById(ui.asrModel.value));
+  if (ui.doAlign.checked && ui.alignModel.value) out.push(modelById(ui.alignModel.value));
+  return out;
+}
+
+async function bytesToDownload(models: ModelEntry[]): Promise<number> {
+  let missing = 0;
+  let ours: Cache | undefined;
+  let theirs: Cache | undefined;
+  try {
+    ours = await caches.open('canta-models-v1');
+    theirs = await caches.open('transformers-cache');
+  } catch {
+    return models.reduce((sum, m) => sum + m.bytes, 0);
+  }
+  for (const model of models) {
+    for (const file of model.files) {
+      const url = fileUrl(model, file.path);
+      const hit = (await ours.match(url)) ?? (await theirs.match(url));
+      if (!hit) missing += file.bytes;
+    }
+  }
+  return missing;
+}
+
+async function updateDownloadSize(): Promise<number> {
+  const models = selectedModels();
+  const total = models.reduce((sum, m) => sum + m.bytes, 0);
+  const missing = await bytesToDownload(models);
+  ui.downloadSize.textContent =
+    `Selected models: ${formatBytes(total)}. ` +
+    (missing > 0 ? `To download now: ${formatBytes(missing)} (then cached on this device).` : 'All cached on this device.');
+  return missing;
+}
+
+// ---------- environment ----------
+
+function describeEnv(e: EnvInfo): string {
+  const gpu = e.gpu.available
+    ? `${[e.gpu.vendor, e.gpu.architecture, e.gpu.description].filter(Boolean).join(' / ') || 'adapter'}; shader-f16 ${hasF16() ? 'yes' : 'no'}${e.gpu.isFallbackAdapter ? '; software fallback' : ''}`
+    : `not available (${e.gpu.error})`;
+  return [
+    `Browser:      ${e.userAgent}`,
+    `Cores:        ${e.hardwareConcurrency ?? '?'}   Device memory hint: ${e.deviceMemoryGB ?? '?'} GB   iOS: ${e.isIOS ? 'yes' : 'no'}`,
+    `Isolation:    crossOriginIsolated ${e.crossOriginIsolated ? 'yes (multi-threaded WASM)' : 'NO (single-threaded WASM)'}`,
+    `WebGPU:       ${gpu}`,
+    `Storage:      ${e.storage ? `${e.storage.usageMB} MB used of ${e.storage.quotaMB} MB; persistent ${e.storage.persisted ? 'yes' : 'no'}` : 'unknown'}`,
+  ].join('\n');
+}
+
+// ---------- stage UI ----------
+
+interface StageView {
+  li: HTMLLIElement;
+  status: HTMLSpanElement;
+  bar: HTMLProgressElement;
+  started: number;
+  runStarted?: number;
+  timer: ReturnType<typeof setInterval>;
+  text: string;
+  fraction: number;
+}
+
+function stageView(name: string): StageView {
+  const li = document.createElement('li');
+  const label = document.createElement('span');
+  label.className = 'name';
+  label.textContent = name;
+  const status = document.createElement('span');
+  status.className = 'status';
+  const bar = document.createElement('progress');
+  bar.max = 1;
+  bar.value = 0;
+  li.append(label, status, bar);
+  ui.stages.append(li);
+  const view: StageView = { li, status, bar, started: performance.now(), timer: 0 as never, text: 'starting', fraction: 0 };
+  view.timer = setInterval(() => renderStage(view), 250);
+  renderStage(view);
+  return view;
+}
+
+function renderStage(view: StageView): void {
+  const elapsed = (performance.now() - view.started) / 1000;
+  let eta = '';
+  if (view.runStarted !== undefined && view.fraction > 0.02 && view.fraction < 1) {
+    const runElapsed = (performance.now() - view.runStarted) / 1000;
+    eta = `, about ${Math.ceil((runElapsed * (1 - view.fraction)) / view.fraction)} s left`;
+  }
+  view.status.textContent = `${view.text} — ${elapsed.toFixed(0)} s${eta}`;
+}
+
+function endStage(view: StageView, ok: boolean, text: string): void {
+  clearInterval(view.timer);
+  view.status.textContent = text;
+  view.status.className = `status ${ok ? 'ok' : 'error'}`;
+  view.bar.value = ok ? 1 : view.bar.value;
+}
+
+// ---------- running ----------
+
+function saveCurrent(run: BenchRun): void {
+  writeJson(CURRENT_KEY, run);
+}
+
+function render(run: BenchRun): void {
+  ui.report.textContent = formatReport(run);
+}
+
+async function runWorkerStage<T>(run: BenchRun, name: StageName, modelId: string, request: WorkerRequest, transfer: Transferable[]): Promise<T> {
+  const record: StageRecord = { stage: name, status: 'running', modelId, wallMs: 0, notes: [] };
+  run.stages.push(record);
+  saveCurrent(run); // if the page dies now, the next load reports this stage
+  const view = stageView(name);
+  const sampler = new MainMemorySampler();
+  sampler.start();
+  try {
+    const outcome = await runStage<T>(
+      request,
+      transfer,
+      {
+        onProgress: (phase, done, total, detail) => {
+          if (phase === 'run' && view.runStarted === undefined) view.runStarted = performance.now();
+          view.fraction = total > 0 ? done / total : 0;
+          view.bar.value = view.fraction;
+          view.text = phase === 'download' ? `downloading ${formatBytes(done)} / ${formatBytes(total)}` : phase === 'load' ? 'loading model' : `running ${detail ?? ''}`;
+        },
+        onLog: (level, text) => log(`[${name}] ${text}`, level),
+      },
+      abort!.signal,
+    );
+    record.status = 'ok';
+    record.wallMs = outcome.wallMs;
+    record.stats = outcome.stats;
+    endStage(view, true, `done in ${(outcome.wallMs / 1000).toFixed(1)} s on ${outcome.stats.backend}`);
+    return outcome.result;
+  } catch (error) {
+    record.wallMs = performance.now() - view.started;
+    const cancelled = error instanceof CancelledError;
+    record.status = cancelled ? 'cancelled' : 'error';
+    record.error = cancelled ? 'cancelled by user' : (error as Error).message;
+    endStage(view, false, cancelled ? 'cancelled' : `failed: ${record.error}`);
+    if (!cancelled) log(`[${name}] ${(error as Error & { workerStack?: string }).workerStack ?? (error as Error).stack ?? ''}`, 'error');
+    throw error;
+  } finally {
+    record.main = sampler.stop();
+    saveCurrent(run);
+    render(run);
+  }
+}
+
+async function runLocalStage<T>(run: BenchRun, name: StageName, fn: (record: StageRecord) => Promise<T> | T): Promise<T> {
+  const record: StageRecord = { stage: name, status: 'running', wallMs: 0, notes: [] };
+  run.stages.push(record);
+  saveCurrent(run);
+  const view = stageView(name);
+  const t0 = performance.now();
+  try {
+    await new Promise((r) => setTimeout(r, 0)); // let the UI paint first
+    const value = await fn(record);
+    record.status = 'ok';
+    record.wallMs = performance.now() - t0;
+    endStage(view, true, `done in ${(record.wallMs / 1000).toFixed(1)} s`);
+    return value;
+  } catch (error) {
+    record.status = 'error';
+    record.wallMs = performance.now() - t0;
+    record.error = (error as Error).message;
+    endStage(view, false, `failed: ${record.error}`);
+    throw error;
+  } finally {
+    saveCurrent(run);
+    render(run);
+  }
+}
+
+async function start(): Promise<void> {
+  const file = ui.file.files?.[0];
+  if (!file) return;
+  const backend = resolveBackend();
+  const missing = await updateDownloadSize();
+  if (missing > 0 && isMobile() && !confirm(`This run will download ${formatBytes(missing)} of models. Continue?`)) return;
+  if (missing > 0) await navigator.storage?.persist?.().catch(() => false);
+
+  abort = new AbortController();
+  ui.run.disabled = true;
+  ui.cancel.disabled = false;
+  ui.stages.replaceChildren();
+  ui.listen.hidden = true;
+  stems = undefined;
+  for (const url of playerUrls.splice(0)) URL.revokeObjectURL(url);
+  ui.players.replaceChildren();
+
+  const limit = Number(ui.limit.value);
+  const run: BenchRun = {
+    app: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
+    startedAt: new Date().toISOString(),
+    env,
+    config: {
+      backend,
+      backendChoice: ui.backend.value,
+      limitS: limit || 'none',
+      separate: ui.doSeparate.checked ? ui.sepModel.value : 'off',
+      transcribe: ui.doTranscribe.checked ? ui.asrModel.value : 'off',
+      language: ui.language.value,
+      align: ui.doAlign.checked ? ui.alignModel.value : 'off',
+      alignWindowS: Number(ui.alignWindow.value),
+      lyricsGiven: ui.lyrics.value.trim().length > 0,
+    },
+    stages: [],
+    outcome: 'running',
+  };
+  lastRun = run;
+  log(`Run started: ${JSON.stringify(run.config)}`);
+
+  try {
+    const pcm = await runLocalStage(run, 'decode', async (record) => {
+      const decoded = await decodeFile(file, 44100);
+      const total = decoded.left.length / decoded.sampleRate;
+      const n = limit > 0 ? Math.min(decoded.left.length, Math.round(limit * decoded.sampleRate)) : decoded.left.length;
+      run.input = { durationS: total, processedS: n / decoded.sampleRate, sampleRate: decoded.sampleRate };
+      record.notes.push(`decoded ${total.toFixed(1)} s`);
+      return { ...decoded, left: decoded.left.subarray(0, n).slice(), right: decoded.right.subarray(0, n).slice() };
+    });
+
+    let vocals: [Float32Array, Float32Array] = [pcm.left, pcm.right];
+    if (ui.doSeparate.checked) {
+      const left = pcm.left.slice();
+      const right = pcm.right.slice();
+      const result = await runWorkerStage<SeparateResult>(run, 'separate', ui.sepModel.value, { type: 'separate', modelId: ui.sepModel.value, backend, left, right }, [left.buffer, right.buffer]);
+      vocals = result.vocals;
+      stems = { vocals: result.vocals, instrumental: result.instrumental, sampleRate: pcm.sampleRate };
+      ui.listen.hidden = false;
+    }
+
+    let mono16: Float32Array | undefined;
+    if (ui.doTranscribe.checked || ui.doAlign.checked) {
+      mono16 = await runLocalStage(run, 'prepare', (record) => {
+        if (!ui.doSeparate.checked) record.notes.push('no separation: using the full mix');
+        return resample(downmixToMono(vocals[0], vocals[1]), pcm.sampleRate, 16000);
+      });
+    }
+
+    let transcript = '';
+    if (ui.doTranscribe.checked && mono16) {
+      const audio = mono16.slice();
+      const result = await runWorkerStage<TranscribeResult>(run, 'transcribe', ui.asrModel.value, { type: 'transcribe', modelId: ui.asrModel.value, backend, language: ui.language.value as 'en' | 'pt', audio }, [audio.buffer]);
+      transcript = result.text;
+      run.transcript = transcript;
+      log(`Transcript:\n${transcript}`);
+    }
+
+    if (ui.doAlign.checked && mono16) {
+      const lyrics = ui.lyrics.value.trim() || transcript;
+      if (!lyrics) {
+        run.stages.push({ stage: 'align', status: 'error', wallMs: 0, notes: [], error: 'no lyrics: paste lyrics or enable transcription' });
+        throw new Error('no lyrics to align');
+      }
+      const audio = mono16.slice();
+      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
+      run.aligned = result.words;
+      log(`Aligned ${result.words.length} words over ${result.frames} frames`);
+    }
+    run.outcome = 'complete';
+  } catch (error) {
+    run.outcome = error instanceof CancelledError ? 'cancelled' : 'failed';
+    log(`Run ${run.outcome}: ${(error as Error).message}`, 'error');
+  } finally {
+    writeJson(CURRENT_KEY, undefined);
+    pushHistory(run);
+    render(run);
+    ui.run.disabled = false;
+    ui.cancel.disabled = true;
+    abort = undefined;
+    void updateDownloadSize();
+  }
+}
+
+// ---------- results ----------
+
+async function copyText(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    log('Copied to clipboard');
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    log(ok ? 'Copied to clipboard' : 'Copy failed: select the text and copy it by hand', ok ? 'info' : 'warn');
+  }
+}
+
+function makePlayers(): void {
+  if (!stems) return;
+  for (const url of playerUrls.splice(0)) URL.revokeObjectURL(url);
+  ui.players.replaceChildren();
+  const add = (label: string, channels: Float32Array[]) => {
+    const url = URL.createObjectURL(new Blob([encodeWav(channels, stems!.sampleRate)], { type: 'audio/wav' }));
+    playerUrls.push(url);
+    const p = document.createElement('p');
+    p.textContent = label;
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = url;
+    ui.players.append(p, audio);
+  };
+  add('Instrumental', stems.instrumental);
+  add('Vocals (guide)', stems.vocals);
+}
+
+function checkInterrupted(): void {
+  const current = readJson<BenchRun>(CURRENT_KEY);
+  if (!current) return;
+  current.outcome = 'interrupted';
+  const stage = current.stages.find((s) => s.status === 'running');
+  ui.interruptedText.textContent = stage
+    ? `The page stopped during the "${stage.stage}" stage. This usually means the browser ran out of memory and reloaded the page.`
+    : 'The page stopped before the run finished.';
+  ui.interruptedReport.textContent = formatReport(current);
+  ui.interrupted.hidden = false;
+  pushHistory(current);
+  writeJson(CURRENT_KEY, undefined);
+  ui.copyInterrupted.onclick = () => copyText(formatReport(current));
+  ui.dismissInterrupted.onclick = () => (ui.interrupted.hidden = true);
+}
+
+// ---------- wiring ----------
+
+async function init(): Promise<void> {
+  env = await getEnvInfo();
+  ui.env.textContent = describeEnv(env);
+  checkInterrupted();
+  ui.historyCount.textContent = String(history().length);
+  fillModels();
+
+  ui.backend.onchange = fillModels;
+  for (const el of [ui.sepModel, ui.asrModel, ui.alignModel, ui.doSeparate, ui.doTranscribe, ui.doAlign]) el.addEventListener('change', () => void updateDownloadSize());
+  ui.form.onsubmit = (event) => {
+    event.preventDefault();
+    void start();
+  };
+  ui.cancel.onclick = () => abort?.abort();
+  ui.clearCache.onclick = async () => {
+    if (!confirm('Delete all downloaded models from this device?')) return;
+    await clearModelCache();
+    await caches.delete('transformers-cache').catch(() => false);
+    log('Model caches deleted');
+    void updateDownloadSize();
+  };
+  ui.makeAudio.onclick = makePlayers;
+  ui.copy.onclick = () => lastRun && copyText(formatReport(lastRun));
+  ui.copyAll.onclick = () => copyText(history().map(formatReport).join('\n\n' + '='.repeat(80) + '\n\n'));
+  ui.downloadJson.onclick = () => {
+    const blob = new Blob([JSON.stringify(history(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `canta-bench-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  ui.clearHistory.onclick = () => {
+    writeJson(HISTORY_KEY, undefined);
+    ui.historyCount.textContent = '0';
+  };
+  window.addEventListener('error', (e) => log(`Page error: ${e.message}`, 'error'));
+  window.addEventListener('unhandledrejection', (e) => log(`Unhandled: ${String(e.reason)}`, 'error'));
+  log(`Canta ${__APP_VERSION__} (${__APP_COMMIT__}); isolated=${self.crossOriginIsolated}`);
+}
+
+void init();
+

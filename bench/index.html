@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="../coi.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Canta benchmark</title>
+    <link rel="stylesheet" href="../src/bench/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Canta — Phase 0 benchmark</h1>
+      <p class="lead">
+        Runs vocal separation, Whisper transcription and forced alignment on a song from this device, and reports
+        the backend, time per stage and peak memory. <strong>Your audio never leaves this device.</strong> The only
+        network requests are model downloads from Hugging Face.
+      </p>
+
+      <section id="interrupted" hidden>
+        <h2>The previous run did not finish</h2>
+        <p id="interrupted-text"></p>
+        <pre id="interrupted-report" class="report"></pre>
+        <p><button type="button" id="copy-interrupted">Copy that report</button> <button type="button" id="dismiss-interrupted">Dismiss</button></p>
+      </section>
+
+      <section>
+        <h2>This device</h2>
+        <pre id="env" class="report">Detecting…</pre>
+      </section>
+
+      <form id="form">
+        <h2>Run</h2>
+        <label class="row">Song file <input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" required /></label>
+        <label class="row">Process
+          <select id="limit">
+            <option value="0">whole song</option>
+            <option value="60">first 60 s</option>
+            <option value="30">first 30 s</option>
+          </select>
+        </label>
+        <label class="row">Backend
+          <select id="backend">
+            <option value="auto">auto</option>
+            <option value="webgpu">WebGPU</option>
+            <option value="wasm">WASM (CPU)</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Stages</legend>
+          <label><input type="checkbox" id="do-separate" checked /> Separate</label>
+          <label><input type="checkbox" id="do-transcribe" checked /> Transcribe</label>
+          <label><input type="checkbox" id="do-align" checked /> Align</label>
+        </fieldset>
+        <label class="row">Separation model <select id="sep-model"></select></label>
+        <label class="row">Whisper model <select id="asr-model"></select></label>
+        <label class="row">Language
+          <select id="language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+        <label class="row">Aligner model <select id="align-model"></select></label>
+        <label class="row">Aligner window (s)
+          <select id="align-window">
+            <option value="20">20</option>
+            <option value="15">15</option>
+            <option value="30">30</option>
+          </select>
+        </label>
+        <label class="stack">Lyrics for alignment (optional; if empty, the Whisper transcript is aligned)
+          <textarea id="lyrics" rows="5" spellcheck="false" placeholder="One line of lyrics per line"></textarea>
+        </label>
+        <p id="download-size" class="hint"></p>
+        <p class="buttons">
+          <button type="submit" id="run">Run</button>
+          <button type="button" id="cancel" disabled>Cancel</button>
+          <button type="button" id="clear-cache">Delete downloaded models</button>
+        </p>
+      </form>
+
+      <section>
+        <h2>Progress</h2>
+        <ol id="stages" class="stages"></ol>
+      </section>
+
+      <section id="listen" hidden>
+        <h2>Listen</h2>
+        <p class="hint">Check the separation by ear. These are built on this device only.</p>
+        <p><button type="button" id="make-audio">Prepare players</button></p>
+        <div id="players"></div>
+      </section>
+
+      <section>
+        <h2>Results</h2>
+        <pre id="report" class="report" aria-live="polite">No run yet.</pre>
+        <p class="buttons">
+          <button type="button" id="copy">Copy results</button>
+          <button type="button" id="copy-all">Copy all runs (<span id="history-count">0</span>)</button>
+          <button type="button" id="download-json">Download JSON</button>
+          <button type="button" id="clear-history">Clear history</button>
+        </p>
+      </section>
+
+      <details>
+        <summary>Log</summary>
+        <pre id="log" class="log"></pre>
+      </details>
+    </main>
+    <script type="module" src="../src/bench/main.ts"></script>
+  </body>
+</html>
