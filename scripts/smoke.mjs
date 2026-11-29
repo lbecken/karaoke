@@ -8,7 +8,7 @@
 // Options: --backend auto|webgpu|wasm  --sep <id|off>  --asr <id|off>  --align <id|off>
 //          --file <audio>  --lyrics <txt>  --limit 0|30|60  --webgpu-flags  --timeout <minutes>
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 // Playwright is pre-installed globally in some environments; resolve it like CommonJS does.
@@ -33,14 +33,14 @@ const opt = {
 };
 
 const ALLOWED = [/^https:\/\/huggingface\.co\//, /^https:\/\/[a-z0-9.-]+\.hf\.co\//];
-const server = spawn('npx', ['vite', 'preview', '--port', String(opt.port), '--strictPort'], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(opt.port), '--strictPort'], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((resolve, reject) => {
   server.stdout.on('data', (d) => String(d).includes('localhost') && resolve());
   server.on('exit', (code) => reject(new Error(`vite preview exited ${code}`)));
 });
 
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined;
-const launchArgs = args['webgpu-flags'] ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader'] : [];
+const launchArgs = args['webgpu-flags'] ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--disable-vulkan-fallback-to-gl-for-testing'] : [];
 const browser = await chromium.launch({ proxy, args: launchArgs });
 const page = await browser.newPage();
 const external = new Set();
@@ -48,7 +48,8 @@ page.context().on('request', (r) => {
   const url = r.url();
   if (!url.startsWith(`http://localhost:${opt.port}`) && !url.startsWith('blob:') && !url.startsWith('data:')) external.add(url.split('?')[0]);
 });
-page.on('console', (m) => m.type() === 'error' && console.log('[page error]', m.text().slice(0, 300)));
+page.on('console', (m) => (args.verbose || m.type() === 'error') && console.log(`[console.${m.type()}]`, m.text().slice(0, 300)));
+page.on('worker', (w) => args.verbose && console.log('[worker started]', w.url()));
 
 let exitCode = 0;
 try {
@@ -57,6 +58,8 @@ try {
   console.log(await page.textContent('#env'));
   await page.selectOption('#backend', opt.backend);
   await page.selectOption('#limit', opt.limit);
+  if (args.threads) await page.selectOption('#threads', args.threads);
+  if (args.window) await page.selectOption('#align-window', args.window);
   for (const [id, value, box] of [['#sep-model', opt.sep, '#do-separate'], ['#asr-model', opt.asr, '#do-transcribe'], ['#align-model', opt.align, '#do-align']]) {
     if (value === 'off') await page.uncheck(box);
     else await page.selectOption(id, value);
@@ -65,10 +68,16 @@ try {
   if (opt.lyrics !== 'none') await page.fill('#lyrics', readFileSync(opt.lyrics, 'utf8'));
   page.on('dialog', (d) => d.accept());
   await page.click('#run');
+  let logSeen = 0;
   const ticker = setInterval(async () => {
     const stages = await page.$$eval('#stages li', (lis) => lis.map((li) => li.textContent.trim())).catch(() => []);
     console.log(`[${new Date().toISOString().slice(11, 19)}] ${stages.join(' | ')}`);
-  }, 15_000);
+    if (args.verbose) {
+      const text = (await page.textContent('#log').catch(() => '')) ?? '';
+      if (text.length > logSeen) process.stdout.write(text.slice(logSeen));
+      logSeen = text.length;
+    }
+  }, Number(args.tick ?? 15) * 1000);
   page.once('close', () => clearInterval(ticker));
   await page.waitForFunction(() => /outcome: (COMPLETE|FAILED|CANCELLED)/.test(document.getElementById('report').textContent), null, { timeout: opt.timeout, polling: 2000 });
   clearInterval(ticker);
@@ -78,6 +87,20 @@ try {
   writeFileSync('test-results/smoke-report.txt', report);
   writeFileSync('test-results/smoke-log.txt', await page.textContent('#log'));
   if (!report.includes('outcome: COMPLETE')) exitCode = 1;
+  const run = await page.evaluate(() => JSON.parse(localStorage.getItem('canta-bench-history') ?? '[]')[0]);
+  writeFileSync('test-results/smoke-run.json', JSON.stringify(run, null, 2));
+  // With the generated fixture, compare each line's first aligned word with the known start.
+  const truthPath = opt.file.replace(/[^/]+$/, 'truth.json');
+  if (run?.aligned?.length && existsSync(truthPath)) {
+    const truth = JSON.parse(readFileSync(truthPath, 'utf8'));
+    const firsts = truth.lineStarts.map((_, line) => run.aligned.find((w) => w.line === line)?.start);
+    const errors = firsts.map((t, i) => (t === undefined ? NaN : Math.round((t - truth.lineStarts[i]) * 1000)));
+    console.log(`Line-start error vs fixture (ms): ${errors.join(', ')}`);
+    if (errors.some((e) => !(Math.abs(e) <= 300))) {
+      console.error('Alignment line starts are off by more than 300 ms');
+      exitCode = 1;
+    }
+  }
 } catch (error) {
   console.error('Smoke test failed:', error.message);
   console.error((await page.textContent('#log').catch(() => '')).slice(-4000));

@@ -40,11 +40,16 @@ npm test           # unit tests (Vitest)
 npm run build      # typecheck + production build into dist/
 ```
 
-Browser smoke test (headless Chromium, needs Playwright, espeak-ng and ffmpeg):
+Browser smoke test (headless Chromium, needs Playwright, espeak-ng and ffmpeg). It builds a
+self-made 20 s test song, runs all three stages, checks that the only external requests went to
+Hugging Face, and compares aligned line starts with the known ones:
 
 ```bash
-./scripts/make-fixture.sh && npm run build && node scripts/smoke.mjs --backend wasm
+npm run fixture && npm run build && npm run smoke -- --backend wasm --verbose
 ```
+
+Add `--webgpu-flags --backend webgpu` to use Chromium's software WebGPU adapter (checks that the
+code works; its speed means nothing).
 
 ## Deployment
 

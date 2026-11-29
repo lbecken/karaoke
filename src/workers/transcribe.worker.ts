@@ -13,6 +13,9 @@ forwardConsole();
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+// Otherwise transformers.js re-fetches the ORT loader and runs it from a blob: URL, and the
+// WASM thread workers would then start from that blob instead of our self-hosted file.
+env.useWasmCache = false;
 
 // transformers.js 4.3.2 keeps the KV cache alive in word-timestamp mode and leaks ~100 MB per
 // window on WebGPU (huggingface/transformers.js#1967). Dispose it when the caller did not ask
@@ -32,7 +35,7 @@ interface ChunkOutput {
 handle(async (data) => {
   const request = data as TranscribeRequest;
   const model = modelById(request.modelId);
-  const threads = defaultThreads();
+  const threads = request.threads > 0 ? (self.crossOriginIsolated ? request.threads : 1) : defaultThreads();
   configureOrt(threads);
   const stats = newStats(request.backend, threads);
   const probe = new Probe();

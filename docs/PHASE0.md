@@ -62,8 +62,48 @@ If a run fails, copy the report anyway. A failed or interrupted run is a result 
 Downloads per configuration are roughly 0.5–1 GB the first time, so use Wi-Fi. **Delete
 downloaded models** frees the space.
 
-## What was verified here
+## What was verified here (2026-11-29)
 
-See the Phase 0 report in the conversation, and `test-results/` when you run the smoke test
-locally. In short, only desktop headless Chromium with the WASM backend could be tested in the
-development container: it has no GPU, no Android and no iPhone.
+These runs used the development container: headless Chromium 158 on Linux, 4 CPU cores, no GPU.
+The input was the self-made 20 s fixture from `scripts/make-fixture.sh` (espeak-ng speech over
+synthesised music, not real singing). The numbers describe this machine only.
+
+| Stage | Backend | Model | Load | Run | xRT | Peak WASM memory |
+|---|---|---|---|---|---|---|
+| separate | WASM, 4 threads | `demucs-fp32` | 3.9 s | 31.4 s | 0.61x | 2389 MB |
+| separate | WASM, 1 thread | `demucs-fp32` | 3.0 s | 77.8 s | 0.25x | 2395 MB |
+| transcribe | WASM, 4 threads | `whisper-tiny-q8` | 2.5 s | 5.6 s | 3.6x | 245 MB |
+| align | WASM, 4 threads, 20 s window | `mms-fa-q4` | 2.9 s | 12.6 s | 1.6x | 718 MB |
+| align | WASM, 4 threads, 15 s window (2 windows) | `mms-fa-q4` | 3.5 s | 17.1 s | 1.2x | 599 MB |
+
+- **Alignment:** first-word start of each line against the fixture's known line starts, with
+  the lyrics pasted. Errors were 20, 0 and 60 ms on the vocal stem, and 20, 20 and 60 ms on the
+  full mix with no separation. This is speech, not singing.
+- **Transcription** (tiny, English): "The morning light is coming home. We're all done. Hold on
+  to me and never let go. you". The second line is wrong and the final "you" is a hallucination.
+  Phase 4 adds the filters.
+- **Network:** the only external hosts contacted were `huggingface.co` and `us.aws.cdn.hf.co`.
+- **Cross-origin isolation** worked both ways:
+  - with headers from `vite preview`;
+  - through the service worker, with `dist/` served under `/karaoke/` by a plain static server
+    that sends no special headers, as GitHub Pages does. After the one-time reload the page was
+    isolated, and stayed isolated on later loads with no reload loop.
+- **WebGPU,** checked for correctness only on Chromium's software adapter (SwiftShader, no
+  shader-f16):
+  - `demucs-fp32` produced valid (non-NaN) output for its first segment.
+  - `whisper-tiny-q8` transcribed.
+  - Speeds there are meaningless.
+- **Disabling ORT's memory arena and memory pattern** did not lower Demucs' 2.4 GB WASM peak.
+
+### Not verified (needs your devices)
+
+- Any real GPU, any phone, Safari or Firefox.
+- `demucs-chain-fp16` and `demucs-fp16`: they need shader-f16, which SwiftShader lacks.
+- Whisper small and turbo; the q4f16 and int8 aligners.
+- Accuracy on real singing, and the live GitHub Pages deployment (Pages is not enabled yet).
+
+### Early warning for iPhone
+
+fp32 Demucs on WASM peaks at about 2.4 GB of WebAssembly memory. That is above the ~2 GB per-page
+limit reported for iPhone, so on iPhone separation must use WebGPU, ideally the fp16 chain. On
+Apple GPUs, GPU memory shares the same RAM budget, so the iPhone run is what decides this.

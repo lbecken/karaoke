@@ -29,6 +29,8 @@ export interface StageStats {
 }
 
 export interface SeparateRequest {
+  /** WASM threads; 0 = automatic. */
+  threads: number;
   type: 'separate';
   modelId: string;
   backend: Backend;
@@ -43,6 +45,8 @@ export interface SeparateResult {
 }
 
 export interface TranscribeRequest {
+  /** WASM threads; 0 = automatic. */
+  threads: number;
   type: 'transcribe';
   modelId: string;
   backend: Backend;
@@ -64,6 +68,8 @@ export interface TranscribeResult {
 }
 
 export interface AlignRequest {
+  /** WASM threads; 0 = automatic. */
+  threads: number;
   type: 'align';
   modelId: string;
   backend: Backend;

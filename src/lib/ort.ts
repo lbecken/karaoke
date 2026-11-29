@@ -1,18 +1,21 @@
 /**
- * One onnxruntime-web setup for every worker. The WebGPU bundle also runs the WASM (CPU)
- * execution provider, so a single self-hosted .wasm file serves both backends; nothing is
- * fetched from a CDN. transformers.js imports the same module (see package.json overrides).
+ * One onnxruntime-web setup for every worker. The WebGPU build also runs the WASM (CPU)
+ * execution provider, so one self-hosted loader (.mjs) and binary (.wasm) serve both
+ * backends; nothing is fetched from a CDN. transformers.js imports the same module (see the
+ * package.json overrides and the alias in vite.config.ts).
  */
 
 import * as ort from 'onnxruntime-web/webgpu';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import type { Backend } from '../models';
 
 export { ort };
 
 // Set at import time: transformers.js points wasmPaths at a CDN when it finds it unset,
 // and it reads it when its module is evaluated. Import this module before transformers.js.
-ort.env.wasm.wasmPaths = { wasm: new URL(wasmUrl, import.meta.url).href };
+const wasmPaths = { mjs: new URL(mjsUrl, import.meta.url).href, wasm: new URL(wasmUrl, import.meta.url).href };
+ort.env.wasm.wasmPaths = { ...wasmPaths };
 
 let configured = false;
 
@@ -23,7 +26,7 @@ export function defaultThreads(): number {
 
 export function configureOrt(threads = defaultThreads()): typeof ort {
   if (!configured) {
-    ort.env.wasm.wasmPaths = { wasm: new URL(wasmUrl, import.meta.url).href };
+    ort.env.wasm.wasmPaths = { ...wasmPaths };
     ort.env.wasm.numThreads = threads;
     if (ort.env.webgpu) ort.env.webgpu.powerPreference = 'high-performance';
     ort.env.logLevel = 'warning';

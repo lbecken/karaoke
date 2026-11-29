@@ -24,6 +24,15 @@ const isolationHeaders = {
 export default defineConfig({
   // Relative asset URLs: works on GitHub Pages (/<repo>/) and any other static host.
   base: './',
+  resolve: {
+    alias: [
+      // Use onnxruntime-web's build with an external loader (.mjs) instead of the "bundle"
+      // build. In the bundle build, ORT starts its WASM thread workers from its own script
+      // URL, which inside a bundled worker is our worker file, so multi-threaded sessions
+      // hang. With the external loader the threads load ORT's own .mjs. See DECISIONS.md D3.
+      { find: /^onnxruntime-web\/webgpu$/, replacement: resolve(import.meta.dirname, 'node_modules/onnxruntime-web/dist/ort.webgpu.min.mjs') },
+    ],
+  },
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __APP_COMMIT__: JSON.stringify(commit()),

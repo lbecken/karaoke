@@ -25,6 +25,7 @@ const ui = {
   file: $<HTMLInputElement>('file'),
   limit: $<HTMLSelectElement>('limit'),
   backend: $<HTMLSelectElement>('backend'),
+  threads: $<HTMLSelectElement>('threads'),
   doSeparate: $<HTMLInputElement>('do-separate'),
   doTranscribe: $<HTMLInputElement>('do-transcribe'),
   doAlign: $<HTMLInputElement>('do-align'),
@@ -107,7 +108,8 @@ const hasF16 = () => env.gpu.features?.includes('shader-f16') ?? false;
 function resolveBackend(): Backend {
   const choice = ui.backend.value;
   if (choice === 'webgpu' || choice === 'wasm') return choice;
-  return env.gpu.available ? 'webgpu' : 'wasm';
+  // A software fallback adapter (e.g. SwiftShader) is far slower than WASM.
+  return env.gpu.available && !env.gpu.isFallbackAdapter ? 'webgpu' : 'wasm';
 }
 
 const isMobile = () => env.isIOS || env.isAndroid;
@@ -215,7 +217,9 @@ interface StageView {
   status: HTMLSpanElement;
   bar: HTMLProgressElement;
   started: number;
+  /** First 'run' progress event: time and units done, to estimate the remaining time. */
   runStarted?: number;
+  runStartDone?: number;
   timer: ReturnType<typeof setInterval>;
   text: string;
   fraction: number;
@@ -242,9 +246,10 @@ function stageView(name: string): StageView {
 function renderStage(view: StageView): void {
   const elapsed = (performance.now() - view.started) / 1000;
   let eta = '';
-  if (view.runStarted !== undefined && view.fraction > 0.02 && view.fraction < 1) {
-    const runElapsed = (performance.now() - view.runStarted) / 1000;
-    eta = `, about ${Math.ceil((runElapsed * (1 - view.fraction)) / view.fraction)} s left`;
+  if (view.runStarted !== undefined && view.runStartDone !== undefined && view.fraction > view.runStartDone && view.fraction < 1) {
+    // Rate measured from the first progress event on, so model loading is not counted.
+    const rate = (view.fraction - view.runStartDone) / ((performance.now() - view.runStarted) / 1000);
+    eta = `, about ${Math.ceil((1 - view.fraction) / rate)} s left`;
   }
   view.status.textContent = `${view.text} — ${elapsed.toFixed(0)} s${eta}`;
 }
@@ -279,8 +284,11 @@ async function runWorkerStage<T>(run: BenchRun, name: StageName, modelId: string
       transfer,
       {
         onProgress: (phase, done, total, detail) => {
-          if (phase === 'run' && view.runStarted === undefined) view.runStarted = performance.now();
           view.fraction = total > 0 ? done / total : 0;
+          if (phase === 'run' && view.runStarted === undefined) {
+            view.runStarted = performance.now();
+            view.runStartDone = view.fraction;
+          }
           view.bar.value = view.fraction;
           view.text = phase === 'download' ? `downloading ${formatBytes(done)} / ${formatBytes(total)}` : phase === 'load' ? 'loading model' : `running ${detail ?? ''}`;
         },
@@ -351,6 +359,7 @@ async function start(): Promise<void> {
   ui.players.replaceChildren();
 
   const limit = Number(ui.limit.value);
+  const threads = Number(ui.threads.value);
   const run: BenchRun = {
     app: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
     startedAt: new Date().toISOString(),
@@ -358,6 +367,7 @@ async function start(): Promise<void> {
     config: {
       backend,
       backendChoice: ui.backend.value,
+      threads: threads || 'auto',
       limitS: limit || 'none',
       separate: ui.doSeparate.checked ? ui.sepModel.value : 'off',
       transcribe: ui.doTranscribe.checked ? ui.asrModel.value : 'off',
@@ -386,7 +396,7 @@ async function start(): Promise<void> {
     if (ui.doSeparate.checked) {
       const left = pcm.left.slice();
       const right = pcm.right.slice();
-      const result = await runWorkerStage<SeparateResult>(run, 'separate', ui.sepModel.value, { type: 'separate', modelId: ui.sepModel.value, backend, left, right }, [left.buffer, right.buffer]);
+      const result = await runWorkerStage<SeparateResult>(run, 'separate', ui.sepModel.value, { type: 'separate', modelId: ui.sepModel.value, backend, threads, left, right }, [left.buffer, right.buffer]);
       vocals = result.vocals;
       stems = { vocals: result.vocals, instrumental: result.instrumental, sampleRate: pcm.sampleRate };
       ui.listen.hidden = false;
@@ -403,7 +413,7 @@ async function start(): Promise<void> {
     let transcript = '';
     if (ui.doTranscribe.checked && mono16) {
       const audio = mono16.slice();
-      const result = await runWorkerStage<TranscribeResult>(run, 'transcribe', ui.asrModel.value, { type: 'transcribe', modelId: ui.asrModel.value, backend, language: ui.language.value as 'en' | 'pt', audio }, [audio.buffer]);
+      const result = await runWorkerStage<TranscribeResult>(run, 'transcribe', ui.asrModel.value, { type: 'transcribe', modelId: ui.asrModel.value, backend, threads, language: ui.language.value as 'en' | 'pt', audio }, [audio.buffer]);
       transcript = result.text;
       run.transcript = transcript;
       log(`Transcript:\n${transcript}`);
@@ -416,7 +426,7 @@ async function start(): Promise<void> {
         throw new Error('no lyrics to align');
       }
       const audio = mono16.slice();
-      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
+      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
       run.aligned = result.words;
       log(`Aligned ${result.words.length} words over ${result.frames} frames`);
     }

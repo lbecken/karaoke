@@ -18,7 +18,7 @@ forwardConsole();
 handle(async (data) => {
   const request = data as SeparateRequest;
   const model = modelById(request.modelId);
-  const threads = defaultThreads();
+  const threads = request.threads > 0 ? (self.crossOriginIsolated ? request.threads : 1) : defaultThreads();
   configureOrt(threads);
   const stats = newStats(request.backend, threads);
   const probe = new Probe();

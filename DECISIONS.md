@@ -36,11 +36,19 @@ Vitest 5.1.2, onnxruntime-web 1.31.1, @huggingface/transformers 4.3.2.
 - **Risk:** transformers.js was released against the dev build, not 1.31.1. The Phase 0 runs
   check this. Fallback: pin our ORT to the same dev build.
 
-## D3. One self-hosted ORT binary, no CDN
+## D3. One self-hosted ORT binary, no CDN, external loader
 
-The `onnxruntime-web/webgpu` bundle runs both the WebGPU and WASM execution providers from one
-file, `ort-wasm-simd-threaded.asyncify.wasm` (28.7 MB, about 7.3 MB gzipped). Vite emits it with
-a content hash.
+The `onnxruntime-web/webgpu` build runs both the WebGPU and WASM execution providers from one
+file, `ort-wasm-simd-threaded.asyncify.wasm` (28.7 MB, about 7.3 MB gzipped), plus its 53 kB
+loader `ort-wasm-simd-threaded.asyncify.mjs`. Vite emits both with content hashes.
+
+`vite.config.ts` aliases `onnxruntime-web/webgpu` to `dist/ort.webgpu.min.mjs` (external loader)
+instead of the default "bundle" build. Verified: with the bundle build, multi-threaded sessions
+hang forever at creation inside our workers. Emscripten starts each WASM thread as
+`new Worker(import.meta.url)`, which inside a bundled worker is our own worker file, so the
+threads never initialise. Single-threaded runs worked. With the external loader the threads load
+ORT's own `.mjs` and run. 4 threads were 2.5× faster than 1 for Demucs on WASM in headless
+Chromium.
 
 transformers.js points ORT at cdn.jsdelivr.net when `wasmPaths` is unset at import time.
 `src/lib/ort.ts` sets it while the module loads, and every worker imports that module before
