@@ -8,18 +8,20 @@ each word is sung, and plays the instrumental with the lyrics in sync.
 downloads from Hugging Face and, later, an optional lyrics lookup that sends only title, artist
 and duration.
 
-## Status: Phase 0 (benchmark)
+## Status: Phase 1 (separation and playback)
 
-The app is not built yet. Version 1 will not transcribe lyrics: they come from LRCLIB or the
-user (see DECISIONS.md D15). Phase 0 is a bare benchmark page. It runs separation, transcription and
-alignment on a file you choose, then reports the backend, the time per stage and peak memory. Its
-results will decide the device tiers, and whether fully on-device processing works on iPhone.
-
-- Benchmark: **https://lbecken.github.io/karaoke/bench/** (once Pages is enabled, see below)
-- How to run it and what to send back: [docs/PHASE0.md](docs/PHASE0.md)
-- The original brief: [docs/BRIEF.md](docs/BRIEF.md)
-- Design decisions: [DECISIONS.md](DECISIONS.md)
-- Models and their licences: [MODELS.md](MODELS.md) and [models.json](models.json)
+- **App:** **https://lbecken.github.io/karaoke/**
+  - Add a song from your device. Canta removes the vocals on the device and keeps the song in
+    a library. Play the instrumental with a guide-vocal slider.
+  - Devices that cannot remove vocals, such as phones without WebGPU, get lyrics-only mode.
+  - Lyrics arrive in Phase 2. Version 1 will not transcribe lyrics: they come from LRCLIB or the
+    user (DECISIONS.md D15).
+- **Benchmark:** **https://lbecken.github.io/karaoke/bench/** (Phase 0, see
+  [docs/PHASE0.md](docs/PHASE0.md)).
+- **Phase notes:** [docs/PHASE1.md](docs/PHASE1.md). The original brief is
+  [docs/BRIEF.md](docs/BRIEF.md).
+- **Design decisions:** [DECISIONS.md](DECISIONS.md).
+- **Models and their licences:** [MODELS.md](MODELS.md) and [models.json](models.json).
 
 ## Development
 
@@ -30,7 +32,7 @@ npm ci
 ```
 
 ```bash
-npm run dev        # http://localhost:5173/bench/ (sends COOP/COEP, so multi-threaded WASM works)
+npm run dev        # http://localhost:5173/ (app) and /bench/; sends COOP/COEP for multi-threaded WASM
 ```
 
 ```bash
@@ -52,6 +54,17 @@ npm run fixture && npm run build && npm run smoke -- --backend wasm --verbose
 Add `--webgpu-flags --backend webgpu` to use Chromium's software WebGPU adapter (checks that the
 code works; its speed means nothing).
 
+The app smoke test covers add song → remove vocals → play, an interrupted run, lyrics-only mode,
+the language switch and deleting. The browser check covers stem compression timing:
+
+```bash
+npm run build && npm run smoke:app
+```
+
+```bash
+npm run check:browser
+```
+
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` tests, builds and publishes `dist/` on every push to `main`.
@@ -66,19 +79,23 @@ them (see [DECISIONS.md](DECISIONS.md)). The first visit reloads the page once.
 ## Repository layout
 
 ```
+index.html              the app (React), entry src/app/main.tsx
 bench/index.html        Phase 0 benchmark page
-index.html              landing page
 models.json             manifest of every downloadable model (revision, size, sha256, licence)
 public/sw.js, coi.js    service worker for cross-origin isolation
+src/app/                React app: screens, i18n (en, pt-BR), context, router
+src/core/               tiers, tag reading, stem codec, IndexedDB library, song state, processor
+src/player/             StemPlayer (Web Audio) and timing helpers
 src/audio/              decoding, resampling, loudness segmentation, PCM helpers
 src/separation/         FFT and HTDemucs host-side DSP (STFT, iSTFT, overlap-add)
 src/align/              CTC Viterbi forced alignment, lyrics normalisation, windowing
+src/lyrics/             LRC parsing, LRCLIB client
 src/lib/                onnxruntime-web setup, model download cache
 src/metrics/            capability detection and memory probes
 src/workers/            one Web Worker per stage: separate, transcribe, align
 src/bench/              benchmark page controller and report
-tests/                  unit tests
-scripts/                fixture generator and browser smoke test
+tests/                  unit tests; tests/browser/ pages for browser-only checks
+scripts/                fixture generator, smoke tests, browser checks
 docs/                   brief and phase notes
 ```
 

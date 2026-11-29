@@ -233,3 +233,67 @@ Owner decision, 2026-11-29.
   entries are badly off for a given release: one "Sailing" entry starts 32 s early.
 - **Later:** LRCLIB entries with `hasWordSync` carry word timings (`lyricsfile`). They could
   seed alignment in a later phase.
+
+## D16. Lyrics-only mode instead of refusing
+
+Owner decision, 2026-11-29. Some devices cannot remove vocals: phones without WebGPU, and
+any device whose processing crashed. They get a lyrics-only mode instead. Canta keeps the
+original file and plays it with the synced lyrics, with the singer still audible. The app says
+why, and the user can try full processing again. Alignment on the full mix worked in Phase 0
+(fixture: same line starts as on the vocal stem).
+
+## D17. Portuguese means Brazilian Portuguese
+
+Owner decision, 2026-11-29. Interface text uses pt-BR. Number spelling and syllabification
+rules (Phases 2–3) follow Brazilian usage.
+
+## D18. Library storage in IndexedDB, not OPFS
+
+Song records and files (as Blobs) live in IndexedDB (`src/core/db.ts`): one store for songs and
+one for files keyed `<songId>/<name>`. IndexedDB with Blobs works the same in Chromium, Firefox
+and Safari, including iOS. Writable OPFS files (`createWritable`) arrived in Safari much later
+than in Chromium, and the sync-access alternative only runs in workers. Songs are a few files of
+1–10 MB each, which IndexedDB handles well. The brief allows either.
+
+## D19. Stems stored as Opus, with a 16-bit PCM fallback
+
+- **Format:** stems are encoded with WebCodecs `AudioEncoder` (Opus, 128 kb/s) into a small
+  container of our own (`src/core/stem-codec.ts`). For the 20 s fixture that was about 340 kB
+  per stem, against 3.5 MB as float.
+- **Fallback:** where Opus encoding is not available, stems are stored as 16-bit PCM, half the
+  size of float.
+- **Why not AAC:** headless Chromium on Linux has no AAC encoder; Opus was the one codec it
+  could both encode and decode.
+- **Timing verified** (`npm run check:browser`, click track in headless Chromium): Opus
+  decodes at 48 kHz with clicks within 1.7 ms of their true time, and PCM within 0.75 ms.
+  Decoding places each block by its timestamp, so encoder priming never shifts the audio.
+
+## D20. The original file is kept with each song
+
+The library keeps the user's original file alongside the stems. It is needed to:
+- resume processing after a reload, since separation needs the input again;
+- play lyrics-only songs (D16);
+- process a song again later with a better model.
+
+It costs the original's size, typically 4–10 MB, which is shown in the library.
+
+## D21. App structure: plain React, hash routes, no state library
+
+- **Routing:** hash routes (`#/`, `#/add`, `#/process/<id>`, `#/song/<id>`, `#/settings`).
+  They work on GitHub Pages without a 404 fallback, and avoid adding a router dependency.
+- **Processing** lives in a singleton outside React (`src/core/processor.ts`), so it continues
+  while the user moves around the app. Screens subscribe with `useSyncExternalStore`.
+- **Playback:** the player redraws its time display and seek bar from the audio clock inside
+  `requestAnimationFrame`, through refs, without re-rendering React every frame.
+
+## D22. Interrupted processing is never retried automatically
+
+- **Detection:** before a stage starts, it is saved as `running` with an attempt counter. At
+  start-up, nothing can be running in a new tab, so any `running` stage was cut off and is
+  marked `interrupted` (`recoverAfterStartup`).
+- **Recovery:** the user chooses **Try again** or **Use lyrics-only mode**. After two
+  interrupted attempts, lyrics-only becomes the highlighted choice. Nothing restarts by
+  itself, so a phone that runs out of memory cannot fall into a crash loop. This follows the
+  brief's "never crash silently or loop".
+- **Screen lock:** while processing, the app keeps the screen on with the Wake Lock API where
+  available, because phones suspend background pages.

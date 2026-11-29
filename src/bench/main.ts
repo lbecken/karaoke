@@ -12,7 +12,7 @@ import { lineAgreement, parseLrc } from '../lyrics/lrc';
 import { LrclibRateLimitError, lrclibSearchPageUrl, lyricsOf, rankResults, searchLrclib, type LrclibTrack } from '../lyrics/lrclib';
 import { LyricsCheck } from './lyrics-check';
 import { formatReport, type BenchRun, type StageName, type StageRecord } from './report';
-import { CancelledError, runStage } from './runner';
+import { CancelledError, runStage } from '../core/workers';
 
 declare const __APP_VERSION__: string;
 declare const __APP_COMMIT__: string;

@@ -3,7 +3,11 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -13,7 +17,16 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "useDefineForClassFields": true,
-    "types": ["vite/client", "@webgpu/types"]
+    "types": [
+      "vite/client",
+      "@webgpu/types"
+    ],
+    "jsx": "react-jsx"
   },
-  "include": ["src", "tests", "models.json", "vite.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "models.json",
+    "vite.config.ts"
+  ]
 }

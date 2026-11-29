@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Codec check</title></head>
+  <body>
+    <pre id="out">running</pre>
+    <script type="module">
+      import { decodeStem, encodeStem } from '../../src/core/stem-codec.ts';
+      const rate = 44100;
+      const n = rate * 6;
+      const clicks = [0.5, 1.25, 3.0, 5.5];
+      const left = new Float32Array(n);
+      const right = new Float32Array(n);
+      for (const t of clicks) for (let i = 0; i < 64; i++) left[Math.round(t * rate) + i] = right[Math.round(t * rate) + i] = Math.sin(i / 3) * 0.9;
+      const result = {};
+      for (const codec of ['opus', 'pcm16']) {
+        const { blob, codec: used } = await encodeStem([left, right], rate, codec);
+        const out = await decodeStem(blob);
+        const found = clicks.map((t) => {
+          // Strongest sample within ±50 ms of each click, in seconds relative to the true click.
+          const r = out.sampleRate;
+          let best = 0, at = 0;
+          for (let i = Math.round((t - 0.05) * r); i < Math.round((t + 0.05) * r); i++) if (Math.abs(out.channels[0][i]) > best) { best = Math.abs(out.channels[0][i]); at = i; }
+          return Math.round((at / r - t) * 1e5) / 100; // ms
+        });
+        result[codec] = { used, bytes: blob.size, sampleRate: out.sampleRate, frames: out.channels[0].length, expectedSeconds: n / rate, clickOffsetsMs: found };
+      }
+      document.getElementById('out').textContent = JSON.stringify(result);
+    </script>
+  </body>
+</html>

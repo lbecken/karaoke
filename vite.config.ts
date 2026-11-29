@@ -1,3 +1,4 @@
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -24,6 +25,7 @@ const isolationHeaders = {
 export default defineConfig({
   // Relative asset URLs: works on GitHub Pages (/<repo>/) and any other static host.
   base: './',
+  plugins: [react()],
   resolve: {
     alias: [
       // Use onnxruntime-web's build with an external loader (.mjs) instead of the "bundle"

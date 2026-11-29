@@ -11,14 +11,21 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fixture": "./scripts/make-fixture.sh",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:app": "node scripts/smoke-app.mjs",
+    "check:browser": "node scripts/browser-checks.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
     "onnxruntime-common": "1.31.1",
-    "onnxruntime-web": "1.31.1"
+    "onnxruntime-web": "1.31.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
     "@webgpu/types": "0.1.74",
     "typescript": "7.0.2",
     "vite": "8.4.0",

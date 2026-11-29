@@ -40,5 +40,8 @@ ffmpeg -y -loglevel error -i vocals.wav -i music.wav \
   -filter_complex "[0:a]pan=stereo|c0=c0|c1=c0,volume=1.0[v];[v][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.95[out]" \
   -map "[out]" -ar 44100 -b:a 192k song.mp3
 
+# A copy with ID3 tags, to test tag reading in the app.
+ffmpeg -y -loglevel error -i song.mp3 -c copy -id3v2_version 3 -metadata title="Morning Light" -metadata artist="Canta Fixture Band" -metadata album="Fixtures" song-tagged.mp3
+
 printf '{"lineStarts": [%s], "lines": %d, "durationS": %d}\n' "$(IFS=,; echo "${starts[*]}")" "$n" "$duration" > truth.json
 echo "Wrote $(pwd)/song.mp3"
