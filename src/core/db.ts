@@ -59,6 +59,21 @@ export async function putRecord<T>(store: 'songs', value: T): Promise<void> {
   await finished(tx);
 }
 
+/**
+ * Read-modify-write in one transaction, so concurrent updates (processing in the background while
+ * the user edits lyrics) never overwrite each other. `fn` must be synchronous.
+ */
+export async function updateRecord<T>(store: 'songs', key: string, fn: (value: T | undefined) => T | undefined): Promise<T | undefined> {
+  const db = await open();
+  const tx = db.transaction(store, 'readwrite');
+  const os = tx.objectStore(store);
+  const current = (await done(os.get(key))) as T | undefined;
+  const next = fn(current);
+  if (next !== undefined) os.put(next);
+  await finished(tx);
+  return next;
+}
+
 interface FileRow {
   key: string;
   songId: string;

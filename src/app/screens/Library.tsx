@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { deleteSong, songBytes, storageUse } from '../../core/library';
 import { secondsLeft, type JobState } from '../../core/processor';
-import type { Song } from '../../core/song';
+import { isPlayable, type Song } from '../../core/song';
 import { useApp } from '../context';
 import { useJobs, useSongs, useTicker } from '../hooks';
 import { formatClock, formatDuration, type Key } from '../i18n';
@@ -49,8 +49,17 @@ export function Library() {
 
 function SongRow({ song, job, onDelete }: { song: Song; job?: JobState; onDelete: () => void }) {
   const { t, bytes, lang } = useApp();
-  const ready = song.status === 'ready' && !job;
-  const target = ready ? href({ name: 'player', id: song.id }) : href({ name: 'process', id: song.id });
+  const playable = isPlayable(song);
+  const separating = job?.stage === 'separate';
+  const target = playable && !separating ? href({ name: 'player', id: song.id }) : href({ name: 'process', id: song.id });
+  const align = song.stages.align?.status;
+  const statusText = job
+    ? t(job.stage === 'align' ? 'status.syncing' : 'status.processing')
+    : !playable
+      ? t(`status.${song.status === 'processing' ? 'interrupted' : song.status}` as Key)
+      : song.lyrics && align && align !== 'done'
+        ? t(align === 'pending' ? 'status.syncing' : 'status.syncFailed')
+        : undefined;
   const left = job && secondsLeft(job);
   return (
     <li className="song">
@@ -59,7 +68,8 @@ function SongRow({ song, job, onDelete }: { song: Song; job?: JobState; onDelete
         <span className="song-artist">{song.artist || t('library.unknownArtist')}</span>
         <span className="song-meta">
           {formatClock(song.durationS)} · {bytes(songBytes(song))} · <span className={`badge ${song.mode}`}>{t(`mode.${song.mode}` as Key)}</span>
-          {!ready && <span className={`status ${song.status}`}> · {t(`status.${job ? 'processing' : song.status}` as Key)}</span>}
+          {song.files.timing && <span className="badge"> {t('library.lyrics')}</span>}
+          {statusText && <span className={`status ${job ? 'processing' : song.status}`}> · {statusText}</span>}
         </span>
         {job && (
           <progress className="mini" max={1} value={job.fraction} aria-label={t(`phase.${job.phase}` as Key, { done: '', total: '' })}>
@@ -69,8 +79,8 @@ function SongRow({ song, job, onDelete }: { song: Song; job?: JobState; onDelete
         {left !== undefined && <span className="muted small">{t('process.left', { time: formatDuration(left, lang) })}</span>}
       </a>
       <div className="song-actions">
-        {ready && (
-          <a className="button" href={target}>
+        {playable && !separating && (
+          <a className="button" href={href({ name: 'player', id: song.id })}>
             {t('library.play')}
           </a>
         )}

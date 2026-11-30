@@ -101,7 +101,7 @@ export function AddSong() {
         startProcessing(song.id, tier);
         navigate({ name: 'process', id: song.id });
       } else {
-        navigate({ name: 'player', id: song.id });
+        navigate({ name: 'lyrics', id: song.id });
       }
     } catch (e) {
       setError((e as Error).message);

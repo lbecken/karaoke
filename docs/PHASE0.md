@@ -152,7 +152,10 @@ tried. An update to iOS 26 would allow a WebGPU attempt.
 ### Android
 
 Deferred: no device available now. The owner will ask the person who proposed the app to test
-once the app is further along.
+once the app is further along. The device will be a **Samsung Galaxy S23** (Snapdragon 8 Gen 2,
+Adreno 740 GPU, 8 GB RAM). Its GPU is not one of the Adreno 6xx parts with the known ONNX
+Runtime WebGPU layout bug, and Chrome on Android 12+ has WebGPU, so it should get the high tier
+(fp16 chain).
 
 ### Not verified (needs your devices)
 

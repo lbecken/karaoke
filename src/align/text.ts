@@ -39,13 +39,13 @@ export function romanize(text: string): string {
     .replace(/^'+|'+$/g, '');
 }
 
-export function parseLyrics(text: string): LyricWord[] {
+export function parseLyrics(text: string, toAligner: (word: string) => string = romanize): LyricWord[] {
   const words: LyricWord[] = [];
   let line = 0;
   for (const raw of text.split(/\r?\n/)) {
     const parts = raw.split(/\s+/).filter(Boolean);
     if (parts.length === 0) continue;
-    for (const part of parts) words.push({ text: part, norm: romanize(part), line });
+    for (const part of parts) words.push({ text: part, norm: toAligner(part), line });
     line++;
   }
   return words;

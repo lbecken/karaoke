@@ -43,5 +43,13 @@ ffmpeg -y -loglevel error -i vocals.wav -i music.wav \
 # A copy with ID3 tags, to test tag reading in the app.
 ffmpeg -y -loglevel error -i song.mp3 -c copy -id3v2_version 3 -metadata title="Morning Light" -metadata artist="Canta Fixture Band" -metadata album="Fixtures" song-tagged.mp3
 
+# Synced (LRC) version of the lyrics, with the true line starts.
+{
+  printf '[ar:Canta Fixture Band]\n[ti:Morning Light]\n'
+  for i in "${!lines[@]}"; do
+    printf '[%s]%s\n' "$(awk "BEGIN{s=${starts[$i]}; printf \"%02d:%05.2f\", int(s/60), s-60*int(s/60)}")" "${lines[$i]}"
+  done
+} > lyrics.lrc
+
 printf '{"lineStarts": [%s], "lines": %d, "durationS": %d}\n' "$(IFS=,; echo "${starts[*]}")" "$n" "$duration" > truth.json
 echo "Wrote $(pwd)/song.mp3"

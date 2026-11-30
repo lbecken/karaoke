@@ -3,6 +3,7 @@ import { useApp } from './context';
 import { href, navigate, useRoute, type Route } from './router';
 import { AddSong, handOverFile } from './screens/AddSong';
 import { Library } from './screens/Library';
+import { Lyrics } from './screens/Lyrics';
 import { Player } from './screens/Player';
 import { Process } from './screens/Process';
 import { Settings } from './screens/Settings';
@@ -33,6 +34,8 @@ function Screen({ route }: { route: Route }) {
       return <Process id={route.id} />;
     case 'player':
       return <Player id={route.id} />;
+    case 'lyrics':
+      return <Lyrics id={route.id} />;
     case 'settings':
       return <Settings />;
   }

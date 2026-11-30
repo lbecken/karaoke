@@ -297,3 +297,40 @@ It costs the original's size, typically 4–10 MB, which is shown in the library
   brief's "never crash silently or loop".
 - **Screen lock:** while processing, the app keeps the screen on with the Wake Lock API where
   available, because phones suspend background pages.
+
+## D23. Song records change only by atomic read-modify-write
+
+Processing runs in the background while the user can edit the song (for example, adding lyrics
+during separation). Every change goes through `mutateSong`, which reads and writes the record in
+one IndexedDB transaction, so the processor's end-of-stage save never overwrites newer
+lyrics.
+
+After each stage the processor reads the song again and runs whatever is now pending, so lyrics
+added during separation are aligned in the same run. Verified in the app smoke test.
+
+If the lyrics change while an alignment is running, its result is discarded rather than saved
+against the wrong text.
+
+## D24. What the aligner hears
+
+- **Languages:** each song language (`src/languages.ts`) supplies its aligner and an
+  `alignerText` function: numbers spoken in that language ("1999" → "nineteen ninety-nine" /
+  "mil novecentos e noventa e nove"), `&` as "and" / "e", then the uroman-like romanisation
+  (D8).
+- **Cleaning (`src/lyrics/clean.ts`):**
+  - Section labels in square brackets ("[Chorus]") and repeat markers ("x2") are dropped:
+    they are not sung.
+  - Lines in parentheses are kept, because they are usually sung backing vocals.
+- **Language detection** counts common short words of each language. It decides between
+  English and Brazilian Portuguese well on real lyrics, and the user can override it.
+- **Display:** the displayed text is always the user's own; only the aligner sees the
+  normalised form.
+
+## D25. Synced lyrics as a fallback timing, never the default
+
+LRCLIB's line times belong to one release; one "Sailing" entry is 32 s off for the owner's file.
+So Canta always aligns.
+
+When alignment cannot run (crashed or failed), a song with synced lyrics can use the LRC line
+times instead. Each line runs to the next (at most 8 s) and its words share it evenly. The
+player shows a note that the timing comes from LRCLIB and may not match the recording.

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { songFile } from '../../core/library';
 import { decodeStem } from '../../core/stem-codec';
-import type { Song } from '../../core/song';
+import { isPlayable, type Song } from '../../core/song';
+import { cleanLyrics } from '../../lyrics/clean';
+import type { TimingDoc } from '../../lyrics/timing';
 import { StemPlayer } from '../../player/stem-player';
+import { LyricsView, StaticLyrics } from '../components/LyricsView';
 import { useApp } from '../context';
-import { useSong } from '../hooks';
+import { useJobs, useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href } from '../router';
 
@@ -23,7 +26,10 @@ async function loadPlayer(song: Song): Promise<StemPlayer> {
 export function Player({ id }: { id: string }) {
   const { t } = useApp();
   const { song } = useSong(id);
+  const job = useJobs().get(id);
   const [player, setPlayer] = useState<StemPlayer>();
+  const [timing, setTiming] = useState<TimingDoc>();
+  const [seekTick, setSeekTick] = useState(0);
   const [error, setError] = useState<string>();
   const [playing, setPlaying] = useState(false);
   const [guide, setGuide] = useState(0.3);
@@ -32,9 +38,10 @@ export function Player({ id }: { id: string }) {
   const frame = useRef(0);
   const dragging = useRef(false);
 
-  // Load (and dispose) the audio for this song.
+  // Load (and dispose) the audio for this song. Reloads only when the audio itself changes.
+  const audioKey = song && isPlayable(song) ? `${song.id}:${song.mode}:${song.files.instrumental?.bytes ?? song.files.original?.bytes}` : '';
   useEffect(() => {
-    if (!song || song.status !== 'ready') return;
+    if (!song || !audioKey) return;
     let disposed = false;
     let created: StemPlayer | undefined;
     loadPlayer(song)
@@ -50,7 +57,23 @@ export function Player({ id }: { id: string }) {
       cancelAnimationFrame(frame.current);
       created?.dispose();
     };
-  }, [song]);
+  }, [audioKey]);
+
+  // The timing document, whenever the song has one.
+  const timingKey = song?.files.timing ? `${song.id}:${song.files.timing.bytes}:${song.updatedAt}` : '';
+  useEffect(() => {
+    setTiming(undefined);
+    if (!timingKey) return;
+    let cancelled = false;
+    void songFile(id, 'timing')
+      .then((blob) => blob?.text())
+      .then((text) => !cancelled && text && setTiming(JSON.parse(text) as TimingDoc));
+    return () => {
+      cancelled = true;
+    };
+  }, [id, timingKey]);
+
+  const plainLines = useMemo(() => (song?.lyrics ? cleanLyrics(song.lyrics.text).lines.map((l) => l.text) : []), [song?.lyrics]);
 
   useEffect(() => player?.setVocalVolume(guide), [player, guide]);
 
@@ -90,6 +113,7 @@ export function Player({ id }: { id: string }) {
       if (!player) return;
       player.seek(player.currentTime() + delta);
       paint();
+      setSeekTick((n) => n + 1);
     },
     [player, paint],
   );
@@ -124,7 +148,7 @@ export function Player({ id }: { id: string }) {
 
   if (song === undefined) return <p className="muted">{t('app.loading')}</p>;
   if (song === null) return <p>{t('player.notFound')}</p>;
-  if (song.status !== 'ready')
+  if (!isPlayable(song))
     return (
       <section>
         <h1>{song.title}</h1>
@@ -141,8 +165,36 @@ export function Player({ id }: { id: string }) {
       <p className="muted">{song.artist}</p>
       {song.mode === 'lyrics-only' && <p className="notice lyrics-only small">{t('player.lyricsOnlyNote')}</p>}
 
-      <div className="stage" aria-hidden="true">
-        <p className="lyrics-placeholder">{t('player.lyricsSoon')}</p>
+      <div className="stage">
+        {timing && timing.timing !== 'none' ? (
+          <LyricsView doc={timing} player={player} playing={playing} seekTick={seekTick} />
+        ) : song.lyrics ? (
+          <div className="lyrics-pending">
+            <p className="muted small" role="status">
+              {job?.stage === 'align' ? t('player.syncing', { percent: Math.round(job.fraction * 100) }) : t('player.unsynced')}
+            </p>
+            <StaticLyrics lines={plainLines} language={song.lyrics.language} />
+          </div>
+        ) : (
+          <div className="lyrics-none">
+            <p className="muted">{t('player.noLyrics')}</p>
+            <a className="button primary" href={href({ name: 'lyrics', id })}>
+              {t('action.addLyrics')}
+            </a>
+          </div>
+        )}
+        {song.lyrics && (
+          <p className="stage-actions">
+            <a className="button quiet small" href={href({ name: 'lyrics', id })}>
+              {t('action.editLyrics')}
+            </a>
+            {!timing && !job && (
+              <a className="button quiet small" href={href({ name: 'process', id })}>
+                {t('action.retrySync')}
+              </a>
+            )}
+          </p>
+        )}
       </div>
 
       {error && (
@@ -167,6 +219,7 @@ export function Player({ id }: { id: string }) {
           onChange={(e) => {
             player?.seek(Number(e.target.value));
             paint();
+            setSeekTick((n) => n + 1);
           }}
         />
         <span ref={clock} className="clock" aria-hidden="true">

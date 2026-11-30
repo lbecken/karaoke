@@ -28,6 +28,8 @@ export interface TierChoice {
   /** Aligner model id (used from Phase 2). */
   aligner: string;
   reason: TierReason;
+  /** Phone or tablet: smaller aligner windows, download confirmation. */
+  mobile: boolean;
 }
 
 const ALIGNER = 'mms-fa-q4';
@@ -42,7 +44,7 @@ export function capabilities(env: EnvInfo) {
   };
 }
 
-const TIERS: Record<TierId, Omit<TierChoice, 'reason'>> = {
+const TIERS: Record<TierId, Omit<TierChoice, 'reason' | 'mobile'>> = {
   high: { tier: 'high', mode: 'karaoke', backend: 'webgpu', separation: 'demucs-chain-fp16', aligner: ALIGNER },
   standard: { tier: 'standard', mode: 'karaoke', backend: 'webgpu', separation: 'demucs-fp32', aligner: ALIGNER },
   cpu: { tier: 'cpu', mode: 'karaoke', backend: 'wasm', separation: 'demucs-fp32', aligner: ALIGNER },
@@ -61,16 +63,17 @@ export function availableTiers(env: EnvInfo): TierId[] {
 
 export function autoTier(env: EnvInfo): TierChoice {
   const c = capabilities(env);
-  if (c.f16) return { ...TIERS.high, reason: 'webgpu-f16' };
-  if (c.gpu) return { ...TIERS.standard, reason: 'webgpu' };
-  if (c.mobile) return { ...TIERS['lyrics-only'], reason: 'phone-no-webgpu' };
-  if (c.lowMemory) return { ...TIERS['lyrics-only'], reason: 'low-memory' };
-  return { ...TIERS.cpu, reason: 'desktop-cpu' };
+  const mobile = c.mobile;
+  if (c.f16) return { ...TIERS.high, reason: 'webgpu-f16', mobile };
+  if (c.gpu) return { ...TIERS.standard, reason: 'webgpu', mobile };
+  if (c.mobile) return { ...TIERS['lyrics-only'], reason: 'phone-no-webgpu', mobile };
+  if (c.lowMemory) return { ...TIERS['lyrics-only'], reason: 'low-memory', mobile };
+  return { ...TIERS.cpu, reason: 'desktop-cpu', mobile };
 }
 
 export function chooseTier(env: EnvInfo, setting: TierSetting = 'auto'): TierChoice {
   if (setting === 'auto' || !availableTiers(env).includes(setting)) return autoTier(env);
-  const choice: TierChoice = { ...TIERS[setting], reason: 'chosen-in-settings' };
+  const choice: TierChoice = { ...TIERS[setting], reason: 'chosen-in-settings', mobile: capabilities(env).mobile };
   // Lyrics-only alignment can still use the GPU when there is one.
   if (setting === 'lyrics-only' && capabilities(env).gpu) choice.backend = 'webgpu';
   return choice;

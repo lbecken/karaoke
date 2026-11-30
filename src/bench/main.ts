@@ -476,7 +476,7 @@ async function start(): Promise<void> {
         throw new Error('no lyrics to align');
       }
       const audio = mono16.slice();
-      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, optLevel, audio, lyrics, windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
+      const result = await runWorkerStage<AlignResult>(run, 'align', ui.alignModel.value, { type: 'align', modelId: ui.alignModel.value, backend, threads, optLevel, audio, lyrics, language: ui.language.value === 'pt' ? 'pt-BR' : 'en', windowSeconds: Number(ui.alignWindow.value) }, [audio.buffer]);
       run.aligned = result.words;
       log(`Aligned ${result.words.length} words over ${result.frames} frames`);
       if (pasted.timed) {

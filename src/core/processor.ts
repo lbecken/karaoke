@@ -1,17 +1,26 @@
 /**
  * Runs the processing pipeline for songs, one stage after another, outside of any React
  * component so it keeps going while the user moves around the app. Components subscribe to
- * job state. Each finished stage is saved, so a reload resumes instead of repeating it; a stage
- * cut off by a reload is reported as interrupted and only restarted when the user asks.
+ * job state.
+ *
+ * - Every change to a song record is an atomic read-modify-write (mutateSong), so lyrics saved
+ *   while separation runs are never overwritten.
+ * - After each stage the song is read again: lyrics added meanwhile get aligned in the same run.
+ * - A stage cut off by a reload is reported as interrupted at the next start and only restarted
+ *   when the user asks (DECISIONS.md D22).
  */
 
 import { decodeFile } from '../audio/decode';
-import { encodeStem } from './stem-codec';
-import { getSong, putSongFile, saveSong, songFile } from './processor-io';
-import { pendingStages, stageFailed, stageFinished, stageStarted, type Song, type StageName } from './song';
+import { downmixToMono } from '../audio/pcm';
+import { resample } from '../audio/resample';
+import { cleanLyrics } from '../lyrics/clean';
+import { timingFromAlignment } from '../lyrics/timing';
+import { decodeStem, encodeStem } from './stem-codec';
+import { getSong, mutateSong, putSongFile, songFile } from './processor-io';
+import { pendingStages, songStatus, stageFailed, stageFinished, stageStarted, type Song, type StageName } from './song';
 import type { TierChoice } from './tiers';
-import { CancelledError, runStage } from './workers';
-import type { SeparateResult } from '../workers/protocol';
+import { CancelledError, runStage, type StageCallbacks } from './workers';
+import type { AlignResult, SeparateResult } from '../workers/protocol';
 
 export type JobPhase = 'prepare' | 'download' | 'load' | 'run' | 'encode' | 'save';
 
@@ -65,32 +74,65 @@ class Processor {
     this.emit();
   }
 
-  /** Runs every pending stage of a song. Resolves with the final song record. */
-  async process(songId: string, tier: TierChoice, onLog?: (text: string) => void): Promise<Song> {
-    if (this.jobs.has(songId)) throw new Error('This song is already being processed');
-    let song = await getSong(songId);
-    if (!song) throw new Error('Song not found');
+  /**
+   * Runs the song's pending stages until none is left. Resolves with the final record. If it is
+   * already running, the running job picks up new work by itself (it re-reads the song).
+   */
+  async process(songId: string, tier: TierChoice, onLog?: (text: string) => void): Promise<Song | undefined> {
+    if (this.jobs.has(songId)) return undefined;
     const abort = new AbortController();
+    this.jobs.set(songId, { abort, state: { songId, stage: 'separate', phase: 'prepare', fraction: 0, startedAt: performance.now() } });
+    this.emit();
     try {
-      for (const stage of pendingStages(song)) {
-        this.jobs.set(songId, { abort, state: { songId, stage, phase: 'prepare', fraction: 0, startedAt: performance.now() } });
+      for (let guard = 0; guard < 8; guard++) {
+        const song = await getSong(songId);
+        if (!song) throw new Error('Song not found');
+        const stage = pendingStages(song)[0];
+        if (!stage) return song;
+        this.jobs.get(songId)!.state = { songId, stage, phase: 'prepare', fraction: 0, startedAt: performance.now() };
         this.emit();
-        if (stage === 'separate') song = await this.separate(song, tier, abort.signal, onLog);
+        if (stage === 'separate') await this.separate(song, tier, abort.signal, onLog);
+        else await this.align(song, tier, abort.signal, onLog);
       }
-      return song;
+      return await getSong(songId);
     } finally {
       this.jobs.delete(songId);
       this.emit();
     }
   }
 
-  private async separate(song: Song, tier: TierChoice, signal: AbortSignal, onLog?: (text: string) => void): Promise<Song> {
-    const modelId = tier.separation;
-    if (!modelId) throw new Error('This device tier has no separation model');
-    const t0 = performance.now();
-    song = stageStarted(song, 'separate', { modelId, backend: tier.backend });
-    await saveSong(song); // if the page dies from here on, the next start reports "interrupted"
+  private callbacks(songId: string, stage: StageName, onLog?: (text: string) => void): StageCallbacks {
+    return {
+      onProgress: (phase, done, total, detail) => {
+        const state = this.jobs.get(songId)?.state;
+        const fraction = total > 0 ? done / total : 0;
+        const patch: Partial<JobState> = { phase, fraction, detail };
+        if (phase === 'download') Object.assign(patch, { bytesDone: done, bytesTotal: total });
+        if (phase === 'run' && state?.runStartedAt === undefined) Object.assign(patch, { runStartedAt: performance.now(), runStartFraction: fraction });
+        this.update(songId, patch);
+      },
+      onLog: (level, text) => onLog?.(`[${stage}:${level}] ${text}`),
+    };
+  }
+
+  /** Runs one stage with the bookkeeping every stage needs: running → done, failed or cancelled. */
+  private async stage(song: Song, stage: StageName, info: { modelId?: string; backend?: string }, work: () => Promise<(latest: Song) => Song>): Promise<void> {
+    await mutateSong(song.id, (s) => stageStarted(s, stage, info));
     try {
+      const apply = await work();
+      await mutateSong(song.id, (latest) => apply(latest));
+    } catch (error) {
+      const cancelled = error instanceof CancelledError;
+      await mutateSong(song.id, (s) => stageFailed(s, stage, cancelled ? 'cancelled' : (error as Error).message, cancelled)).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  private separate(song: Song, tier: TierChoice, signal: AbortSignal, onLog?: (text: string) => void): Promise<void> {
+    const modelId = tier.separation;
+    if (!modelId) return Promise.reject(new Error('This device tier has no separation model'));
+    const t0 = performance.now();
+    return this.stage(song, 'separate', { modelId, backend: tier.backend }, async () => {
       const original = await songFile(song.id, 'original');
       if (!original) throw new Error('The original file is missing from storage');
       const pcm = await decodeFile(original, 44100);
@@ -98,17 +140,7 @@ class Processor {
       const { result } = await runStage<SeparateResult>(
         { type: 'separate', modelId, backend: tier.backend, threads: 0, optLevel: 'auto', left: pcm.left, right: pcm.right },
         [pcm.left.buffer, pcm.right.buffer],
-        {
-          onProgress: (phase, done, total, detail) => {
-            const state = this.jobs.get(song.id)?.state;
-            const fraction = total > 0 ? done / total : 0;
-            const patch: Partial<JobState> = { phase, fraction, detail };
-            if (phase === 'download') Object.assign(patch, { bytesDone: done, bytesTotal: total });
-            if (phase === 'run' && state?.runStartedAt === undefined) Object.assign(patch, { runStartedAt: performance.now(), runStartFraction: fraction });
-            this.update(song.id, patch);
-          },
-          onLog: (level, text) => onLog?.(`[separate:${level}] ${text}`),
-        },
+        this.callbacks(song.id, 'separate', onLog),
         signal,
       );
       this.update(song.id, { phase: 'encode', fraction: 0, detail: undefined });
@@ -120,23 +152,78 @@ class Processor {
       this.update(song.id, { phase: 'save', fraction: 0 });
       await putSongFile(song.id, 'instrumental', instrumental.blob);
       await putSongFile(song.id, 'vocals', vocals.blob);
-      song = {
-        ...song,
-        files: {
-          ...song.files,
-          instrumental: { name: 'instrumental', bytes: instrumental.blob.size, codec: instrumental.codec },
-          vocals: { name: 'vocals', bytes: vocals.blob.size, codec: vocals.codec },
-        },
-      };
-      song = stageFinished(song, 'separate', performance.now() - t0);
-      await saveSong(song);
-      return song;
-    } catch (error) {
-      const cancelled = error instanceof CancelledError;
-      song = stageFailed(song, 'separate', cancelled ? 'cancelled' : (error as Error).message, cancelled);
-      await saveSong(song);
-      throw error;
+      const ms = performance.now() - t0;
+      return (latest) =>
+        stageFinished(
+          {
+            ...latest,
+            files: {
+              ...latest.files,
+              instrumental: { name: 'instrumental', bytes: instrumental.blob.size, codec: instrumental.codec },
+              vocals: { name: 'vocals', bytes: vocals.blob.size, codec: vocals.codec },
+            },
+          },
+          'separate',
+          ms,
+        );
+    });
+  }
+
+  /** Mono 16 kHz audio for the aligner: the vocal stem, or the original in lyrics-only mode. */
+  private async alignerAudio(song: Song): Promise<Float32Array> {
+    if (song.mode === 'karaoke') {
+      const vocals = await songFile(song.id, 'vocals');
+      if (!vocals) throw new Error('The vocal stem is missing from storage');
+      const stem = await decodeStem(vocals);
+      return resample(downmixToMono(stem.channels[0], stem.channels[1] ?? stem.channels[0]), stem.sampleRate, 16000);
     }
+    const original = await songFile(song.id, 'original');
+    if (!original) throw new Error('The original file is missing from storage');
+    const pcm = await decodeFile(original, 44100);
+    return resample(downmixToMono(pcm.left, pcm.right), pcm.sampleRate, 16000);
+  }
+
+  private align(song: Song, tier: TierChoice, signal: AbortSignal, onLog?: (text: string) => void): Promise<void> {
+    const lyrics = song.lyrics!;
+    const t0 = performance.now();
+    return this.stage(song, 'align', { modelId: tier.aligner, backend: tier.backend }, async () => {
+      const { lines } = cleanLyrics(lyrics.text);
+      if (lines.length === 0) throw new Error('The lyrics have no lines to sing');
+      const audio = await this.alignerAudio(song);
+      if (signal.aborted) throw new CancelledError();
+      const { result } = await runStage<AlignResult>(
+        {
+          type: 'align',
+          modelId: tier.aligner,
+          backend: tier.backend,
+          threads: 0,
+          optLevel: 'auto',
+          audio,
+          lyrics: lines.map((l) => l.text).join('\n'),
+          language: lyrics.language,
+          // Attention memory grows with the square of the window: keep phones at 15 s.
+          windowSeconds: tier.mobile ? 15 : 20,
+        },
+        [audio.buffer],
+        this.callbacks(song.id, 'align', onLog),
+        signal,
+      );
+      this.update(song.id, { phase: 'save', fraction: 0 });
+      const doc = timingFromAlignment(lines, result.words, lyrics.language, tier.aligner);
+      const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+      await putSongFile(song.id, 'timing', blob);
+      const ms = performance.now() - t0;
+      return (latest) => {
+        // Lyrics changed while aligning: drop this result; the loop aligns the new lyrics.
+        if (latest.lyrics?.updatedAt !== lyrics.updatedAt) {
+          const stages = { ...latest.stages };
+          delete stages.align;
+          const next = { ...latest, stages };
+          return { ...next, status: songStatus(next) };
+        }
+        return stageFinished({ ...latest, files: { ...latest.files, timing: { name: 'timing', bytes: blob.size } } }, 'align', ms);
+      };
+    });
   }
 }
 

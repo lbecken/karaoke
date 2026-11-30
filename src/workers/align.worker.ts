@@ -5,6 +5,7 @@ import { ctcForcedAlign } from '../align/ctc';
 import { frameCount, logSoftmaxRows, normalizeWaveform, planWindows } from '../align/emissions';
 import { buildTokens, parseLyrics, wordTimings } from '../align/text';
 import { configureOrt, createSession, defaultThreads, ort, tensorData } from '../lib/ort';
+import { LANGUAGES } from '../languages';
 import { modelById } from '../models';
 import { downloadModel } from './download';
 import { Probe, forwardConsole, handle, newStats, post, progress } from './kit';
@@ -75,7 +76,7 @@ handle(async (data) => {
   progress('run', windows.length, windows.length, 'Viterbi');
   const v0 = performance.now();
   logSoftmaxRows(logits, frames, vocabSize, allowed);
-  const words = parseLyrics(request.lyrics);
+  const words = parseLyrics(request.lyrics, LANGUAGES[request.language ?? 'en'].alignerText);
   const { tokens, tokenWord } = buildTokens(words, charIds, starId);
   const { spans } = ctcForcedAlign({ logProbs: logits, frames, vocabSize, tokens, blankId, starId });
   const timed = wordTimings(words, spans, tokenWord, (model.frameSamples ?? 320) / 16000);

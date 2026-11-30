@@ -1,9 +1,20 @@
 /** The song record kept in the library, and the pure state transitions of its processing. */
 
+import type { SongLanguage } from '../languages';
 import type { Mode, TierId } from './tiers';
 import type { StemCodec } from './stem-codec';
 
-export type StageName = 'separate';
+export type StageName = 'separate' | 'align';
+
+export interface SongLyrics {
+  /** As given: plain text or LRC. */
+  text: string;
+  source: 'lrclib' | 'manual';
+  lrclibId?: number;
+  language: SongLanguage;
+  synced: boolean;
+  updatedAt: number;
+}
 export type StageStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled' | 'interrupted';
 
 export interface StageState {
@@ -40,13 +51,23 @@ export interface Song {
   tier: TierId;
   status: SongStatus;
   stages: Partial<Record<StageName, StageState>>;
-  files: { original?: StoredFile; instrumental?: StoredFile; vocals?: StoredFile };
+  files: { original?: StoredFile; instrumental?: StoredFile; vocals?: StoredFile; timing?: StoredFile };
+  lyrics?: SongLyrics;
 }
 
-/** Stages a song still needs, in order. Lyrics-only songs need no separation. */
+/**
+ * Stages a song still needs, in order. Karaoke songs are separated first; songs with lyrics are
+ * then aligned (against the vocal stem, or the original in lyrics-only mode).
+ */
 export function pendingStages(song: Song): StageName[] {
   const needed: StageName[] = song.mode === 'karaoke' ? ['separate'] : [];
+  if (song.lyrics) needed.push('align');
   return needed.filter((s) => song.stages[s]?.status !== 'done');
+}
+
+/** Can be played: lyrics-only songs always, karaoke songs once their stems exist. */
+export function isPlayable(song: Song): boolean {
+  return song.mode === 'lyrics-only' || song.stages.separate?.status === 'done';
 }
 
 export function songStatus(song: Song): SongStatus {
@@ -90,9 +111,21 @@ export function recoverInterrupted(song: Song, now = Date.now()): Song {
   return next;
 }
 
-/** Switches a song to lyrics-only mode: keeps the original, drops any separation state. */
+/** Switches a song to lyrics-only mode: keeps the original and the lyrics, re-aligns later. */
 export function toLyricsOnly(song: Song, now = Date.now()): Song {
   const next: Song = { ...song, mode: 'lyrics-only', tier: 'lyrics-only', updatedAt: now, stages: {} };
+  delete next.files.timing;
+  next.status = songStatus(next);
+  return next;
+}
+
+/** New lyrics: alignment has to run again (separation is kept). */
+export function withLyrics(song: Song, lyrics: SongLyrics | undefined, now = Date.now()): Song {
+  const stages = { ...song.stages };
+  delete stages.align;
+  const files = { ...song.files };
+  delete files.timing;
+  const next: Song = { ...song, lyrics, stages, files, updatedAt: now };
   next.status = songStatus(next);
   return next;
 }

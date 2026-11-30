@@ -1,6 +1,7 @@
 /** Messages between the page and the inference workers. Each stage runs in a fresh worker
  *  that is terminated afterwards, which is the only reliable way to free WASM memory. */
 
+import type { SongLanguage } from '../languages';
 import type { Backend } from '../models';
 import type { ProbeSample } from '../metrics/probe';
 
@@ -83,6 +84,8 @@ export interface AlignRequest {
   /** Mono 16 kHz vocal stem. */
   audio: Float32Array;
   lyrics: string;
+  /** Song language: selects how words are normalised for the aligner (numbers, accents). */
+  language: SongLanguage;
   windowSeconds: number;
 }
 

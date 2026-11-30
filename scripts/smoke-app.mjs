@@ -5,14 +5,14 @@
 //
 //   node scripts/smoke-app.mjs [--webgpu-flags] [--timeout 20]
 import { spawn } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const timeout = Number(args[args.indexOf('--timeout') + 1] || 20) * 60_000;
 const port = 4180;
-const ALLOWED = [/^https:\/\/huggingface\.co\//, /^https:\/\/[a-z0-9.-]+\.hf\.co\//];
+const ALLOWED = [/^https:\/\/huggingface\.co\//, /^https:\/\/[a-z0-9.-]+\.hf\.co\//, /^https:\/\/lrclib\.net\/api\//];
 
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((resolve, reject) => {
@@ -67,34 +67,68 @@ try {
   const t0 = Date.now();
   await page.click('form.card button[type=submit]');
   await page.waitForURL(/#\/process\//);
-  step('processing…');
+  step('processing; adding lyrics while the vocals are removed');
+  await page.click('text=While you wait, add the lyrics');
+  await page.waitForSelector('#lyrics-text');
+  check((await page.inputValue('form[role=search] input')).includes('Morning Light'), 'lyrics search prefilled with title and artist');
+  await page.fill('form[role=search] input', 'Sailing Christopher Cross');
+  await page.click('text=Search LRCLIB');
+  await page.waitForSelector('.results li', { timeout: 30000 });
+  const resultCount = await page.$$eval('.results li', (lis) => lis.length);
+  await page.click('.results li button >> nth=0');
+  const fromLrclib = await page.inputValue('#lyrics-text');
+  check(resultCount > 0 && /\[\d\d:\d\d/.test(fromLrclib), `LRCLIB search shows results and fills synced lyrics (${resultCount} results)`);
+  await page.fill('#lyrics-text', readFileSync('test-results/fixture/lyrics.txt', 'utf8'));
+  check((await page.inputValue('#lyrics-text + * select, form:not([role]) select')) === 'en', 'song language detected as English');
+  await page.click('text=Save and sync');
+  await page.waitForURL(/#\/process\//);
   await page.waitForSelector('text=Done. The song is in your library.', { timeout });
-  step(`processed in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  step(`separated and synced in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const stored = await page.evaluate(
     () =>
       new Promise((resolve) => {
         const req = indexedDB.open('canta');
         req.onsuccess = () => {
           const all = req.result.transaction('songs').objectStore('songs').getAll();
-          all.onsuccess = () => resolve(all.result.map((s) => ({ title: s.title, status: s.status, files: s.files, stage: s.stages.separate })));
+          all.onsuccess = () => resolve(all.result.map((s) => ({ title: s.title, status: s.status, files: s.files, stage: s.stages.separate, align: s.stages.align, lyrics: s.lyrics })));
         };
       }),
   );
   const a = stored.find((s) => s.title === 'Morning Light');
   check(a?.status === 'ready' && a.files.instrumental?.codec === 'opus' && a.files.vocals?.codec === 'opus', `stems stored as Opus (${a?.files.instrumental?.bytes} + ${a?.files.vocals?.bytes} bytes)`);
+  check(a?.align?.status === 'done' && a.files.timing?.bytes > 0 && a.lyrics?.language === 'en', `lyrics kept through separation and aligned (${a?.align?.modelId}, ${Math.round(a?.align?.ms ?? 0)} ms)`);
   step(`separate: ${a?.stage?.modelId} on ${a?.stage?.backend}, ${Math.round(a?.stage?.ms ?? 0)} ms`);
 
   await page.click('text=Play now');
   await page.waitForSelector('button.play:not([disabled])', { timeout: 60000 });
+  await page.waitForSelector('.lyrics-view');
   await page.click('button.play');
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => /0:0[3-9]/.test(document.querySelector('.clock').textContent), null, { timeout: 15000 });
+  const lineAt3 = await page.textContent('.lyrics-view .current');
+  const fills = await page.$$eval('.lyrics-view .current .word', (ws) => ws.map((w) => w.style.getPropertyValue('--fill')));
   const clock = await page.textContent('.clock');
   await page.click('button.play');
   const played = Number(clock.split('/')[0].split(':')[1]);
   check(played >= 1, `player advances with the audio clock (${clock.trim()})`);
+  check(/morning light/i.test(lineAt3), `line 1 shown at ${clock.split('/')[0].trim()} ("${lineAt3.trim()}")`);
+  check(fills.some((f) => f === '100.0%') && fills.some((f) => f !== '100.0%'), `words fill as they are sung (${fills.join(' ')})`);
+  const seekTo = async (t) =>
+    page.evaluate((value) => {
+      const el = document.querySelector('.transport input[type=range]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(value));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, t);
+  await seekTo(7.9);
+  await page.waitForTimeout(200);
+  const lineAt8 = await page.textContent('.lyrics-view .current');
+  check(/sing together/i.test(lineAt8), `seeking to 7.9 s shows line 2 ("${lineAt8.trim()}")`);
+  await seekTo(0.5);
+  await page.waitForTimeout(200);
+  check((await page.textContent('.lyrics-view .current')).includes('♪') && /morning light/i.test(await page.textContent('.lyrics-view .next')), 'intro shows a rest and the first line as next');
+  const before = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
   await page.click('button[aria-label="Forward 5 seconds"]');
   const jumped = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
-  check(jumped >= played + 4, `+5 s jumps forward (${played} → ${jumped})`);
+  check(jumped >= before + 4, `+5 s jumps forward (${before} → ${jumped})`);
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('Space');
   await page.waitForTimeout(300);
@@ -128,8 +162,17 @@ try {
   check(await page.isVisible('text=Try again'), 'interrupted run offers Try again');
   check(await page.isVisible('text=Use lyrics-only mode'), 'interrupted run offers lyrics-only mode');
   await page.click('text=Use lyrics-only mode');
+  await page.waitForURL(/#\/lyrics\//);
+  step('lyrics-only song: pasting synced lyrics and aligning on the original');
+  await page.fill('#lyrics-text', readFileSync('test-results/fixture/lyrics.lrc', 'utf8'));
+  await page.click('text=Save and sync');
   await page.waitForURL(/#\/song\//);
   await page.waitForSelector('button.play:not([disabled])', { timeout: 60000 });
+  await page.waitForSelector('.lyrics-view', { timeout });
+  check(true, 'lyrics-only song aligned on the original recording');
+  await seekTo(13.4);
+  await page.waitForTimeout(200);
+  check(/hold on to me/i.test(await page.textContent('.lyrics-view .current')), 'lyrics-only song shows line 3 at 13.4 s');
   check(await page.isVisible('text=Lyrics-only mode'), 'lyrics-only note shown');
   check(!(await page.isVisible('text=Guide vocal')), 'no guide-vocal slider in lyrics-only mode');
   await page.click('button.play');
@@ -144,6 +187,7 @@ try {
   const rows = await page.$$eval('.song', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
   console.log('library rows:', rows);
   check(rows.length === 2 && rows.some((r) => /Lyrics only/.test(r)) && rows.some((r) => /Karaoke/.test(r)), 'library lists both songs with their modes');
+  check(rows.every((r) => /lyrics/.test(r)), 'both songs show synced lyrics in the library');
   await page.goto(`${base}#/settings`);
   await page.selectOption('select >> nth=0', 'pt-BR');
   await page.waitForSelector('text=Configurações');

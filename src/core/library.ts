@@ -1,7 +1,7 @@
 /** High-level access to the on-device song library. */
 
-import { allRecords, deleteSongData, getFile, getRecord, putFile, putRecord } from './db';
-import { recoverInterrupted, songStatus, type Song } from './song';
+import { allRecords, deleteFile, deleteSongData, getFile, getRecord, putFile, putRecord, updateRecord } from './db';
+import { recoverInterrupted, songStatus, withLyrics, type Song, type SongLyrics } from './song';
 import type { TierChoice } from './tiers';
 
 export async function addSong(file: File, meta: { title: string; artist: string; album?: string; durationS: number }, tier: TierChoice): Promise<Song> {
@@ -30,6 +30,20 @@ export async function addSong(file: File, meta: { title: string; artist: string;
 }
 
 export const getSong = (id: string) => getRecord<Song>('songs', id);
+
+/** Atomic update of a song record (see updateRecord). Throws if the song was deleted. */
+export async function mutateSong(id: string, fn: (song: Song) => Song): Promise<Song> {
+  const next = await updateRecord<Song>('songs', id, (song) => (song ? fn(song) : undefined));
+  if (!next) throw new Error('The song was deleted');
+  return next;
+}
+
+/** Sets (or clears) a song's lyrics; alignment will run again, separation is kept. */
+export async function setSongLyrics(id: string, lyrics: SongLyrics | undefined): Promise<Song> {
+  const song = await mutateSong(id, (s) => withLyrics(s, lyrics));
+  await deleteFile(id, 'timing');
+  return song;
+}
 export const saveSong = (song: Song) => putRecord('songs', song);
 export const songFile = (id: string, name: string) => getFile(id, name);
 export const deleteSong = (id: string) => deleteSongData(id);
