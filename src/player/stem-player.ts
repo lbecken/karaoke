@@ -5,6 +5,7 @@
  * inside requestAnimationFrame, never from timers.
  */
 
+import { startPlaybackSession, stopPlaybackSession } from './audio-session';
 import { songPosition } from './timeline';
 
 export interface PcmSource {
@@ -72,6 +73,7 @@ export class StemPlayer {
 
   /** Must be called from a user gesture the first time (autoplay rules). */
   async play(from = this.position): Promise<void> {
+    startPlaybackSession(); // first, while still inside the user's tap (iOS silent switch)
     await this.context.resume();
     this.stopSources();
     const at = this.context.currentTime + 0.05;
@@ -91,6 +93,7 @@ export class StemPlayer {
       this.playing = false;
       this.position = 0;
       this.stopSources();
+      stopPlaybackSession();
       this.onEnded?.();
     };
     this.startedAt = at;
@@ -103,6 +106,7 @@ export class StemPlayer {
     this.position = this.currentTime();
     this.playing = false;
     this.stopSources();
+    stopPlaybackSession();
   }
 
   seek(t: number): void {
@@ -125,6 +129,7 @@ export class StemPlayer {
 
   dispose(): void {
     this.stopSources();
+    if (this.playing) stopPlaybackSession();
     this.playing = false;
     void this.context.close();
   }
