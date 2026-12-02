@@ -36,6 +36,7 @@ temps = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0] if a.fallback else [0.0]
 for s in songs:
     out = f"{od}/{s}.json"
     if os.path.exists(out): continue
+    if not os.path.exists(f"data/stems/{s}.vocals16k.wav"): print("no stem yet", s); continue
     lang = LANG.get(s, "en")
     x, sr = sf.read(f"data/stems/{s}.{'vocals' if a.input=='vocals' else 'mix'}16k.wav", dtype="float32")
     dur = len(x) / sr
