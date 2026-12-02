@@ -7,7 +7,7 @@ Modes:
 import argparse, json, os, time, sys
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
-from songs import EN, ES, LANG
+from songs import EN, ES, LANG, SUB5
 from common import segment_by_loudness, normalize_rms, load_meta
 
 ap = argparse.ArgumentParser()
@@ -25,7 +25,7 @@ ap.add_argument("--songs", default="en")
 ap.add_argument("--threads", type=int, default=4)
 a = ap.parse_args()
 
-songs = {"en": EN, "es": ES, "all": EN + ES}.get(a.songs) or a.songs.split(",")
+songs = {"en": EN, "es": ES, "all": EN + ES, "sub5": SUB5}.get(a.songs) or a.songs.split(",")
 meta = load_meta()
 od = f"outputs/{a.name}"; os.makedirs(od, exist_ok=True)
 t0 = time.time()
@@ -36,7 +36,7 @@ temps = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0] if a.fallback else [0.0]
 for s in songs:
     out = f"{od}/{s}.json"
     if os.path.exists(out): continue
-    if not os.path.exists(f"data/stems/{s}.vocals16k.wav"): print("no stem yet", s); continue
+    while not os.path.exists(f"data/stems/{s}.vocals16k.wav"): time.sleep(10)  # wait for separate.py
     lang = LANG.get(s, "en")
     x, sr = sf.read(f"data/stems/{s}.{'vocals' if a.input=='vocals' else 'mix'}16k.wav", dtype="float32")
     dur = len(x) / sr

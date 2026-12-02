@@ -2,7 +2,7 @@
 import argparse, json, os, time
 import numpy as np, soundfile as sf, onnxruntime as ort
 import onnx_asr
-from songs import EN, ES, LANG
+from songs import EN, ES, LANG, SUB5
 from common import segment_by_loudness, normalize_rms
 
 ap = argparse.ArgumentParser()
@@ -10,7 +10,7 @@ ap.add_argument("--name", required=True); ap.add_argument("--model", required=Tr
 ap.add_argument("--quant", default="int8"); ap.add_argument("--input", default="vocals")
 ap.add_argument("--songs", default="en")
 a = ap.parse_args()
-songs = {"en": EN, "es": ES, "all": EN + ES}.get(a.songs) or a.songs.split(",")
+songs = {"en": EN, "es": ES, "all": EN + ES, "sub5": SUB5}.get(a.songs) or a.songs.split(",")
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
 t0 = time.time()
 model = onnx_asr.load_model(a.model, quantization=a.quant or None, sess_options=so)

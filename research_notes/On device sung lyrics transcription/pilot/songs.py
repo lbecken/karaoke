@@ -20,3 +20,5 @@ ES = [
     "Esencia_-_NandoMalo_",               # Folk
 ]
 LANG = {**{s: "en" for s in EN}, **{s: "es" for s in ES}}
+# 5-song subset (every other English song) used for the slowest runs.
+SUB5 = EN[0::2]
