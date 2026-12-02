@@ -260,7 +260,7 @@ export function Check({ id }: { id: string }) {
           </details>
         )}
 
-        <div className="apply-bar">
+        <div className={`apply-bar${staged.size ? ' pinned' : ''}`}>
           <button type="button" className="primary big" disabled={staged.size === 0 || applying} onClick={() => void apply()}>
             {t('check.apply', { count: staged.size })}
           </button>
@@ -329,7 +329,11 @@ function ConflictItem({
         return (
           <span key={i}>
             {i > 0 && ' '}
-            {c.ref.count === 0 && i === c.ref.word && <InsertMark />}
+            {c.ref.count === 0 && i === c.ref.word && (
+              <>
+                <InsertMark />{' '}
+              </>
+            )}
             {inside ? <mark>{w}</mark> : w}
           </span>
         );

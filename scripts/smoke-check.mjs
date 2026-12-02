@@ -109,7 +109,7 @@ const conflicts = () =>
   );
 
 async function waitForResults() {
-  await page.waitForSelector('.check .conflicts, .check >> text=Nothing left to review', { timeout });
+  await page.waitForSelector('.check ol.conflicts', { state: 'attached', timeout });
   if (await page.$('details.minor')) await page.$eval('details.minor', (d) => (d.open = true));
 }
 
@@ -145,7 +145,7 @@ try {
   const before = await idb('canta', 'songs');
   check(!before.find((s) => s.id === songId)?.lyrics, 'nothing saved as lyrics before Save');
   const confirmDialogs = dialogs.filter((d) => /Download/.test(d));
-  check(confirmDialogs.length === 0, `no download question on desktop for a 44 MB model (${confirmDialogs.length})`);
+  check(confirmDialogs.length === 0, `no download question on desktop for a model under 100 MB (${confirmDialogs.length})`);
 
   // 3. Save lyrics with one changed and one removed word
   step('saving lyrics with "evening" for "morning" and without "together"');
@@ -177,6 +177,9 @@ try {
   await page.screenshot({ path: `${shots}/check-results-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: `${shots}/check-results-phone.png`, fullPage: true });
+  await page.locator('.conflict').first().locator('button:has-text("Edit")').click();
+  await page.screenshot({ path: `${shots}/check-edit-phone.png` });
+  await page.locator('.conflict').first().locator('button:has-text("Cancel")').click();
   await page.setViewportSize({ width: 1280, height: 900 });
 
   const changed = found.findIndex((c) => /evening/i.test(c.marked) && /morning/i.test(c.heard));
@@ -197,7 +200,7 @@ try {
     // Undo and redo one, to exercise Undo.
     await item(removed).locator('button:has-text("Undo")').click();
     await item(removed).locator('button:has-text("Keep lyrics")').click();
-    await page.screenshot({ path: `${shots}/check-staged-phone.png`, fullPage: false });
+    await page.screenshot({ path: `${shots}/check-staged-desktop.png`, fullPage: false });
     await page.click('button:has-text("Apply decisions (2)")');
     await page.waitForSelector('text=Saved 2 decisions.', { timeout: 30000 });
     step('applied; waiting for re-alignment');
