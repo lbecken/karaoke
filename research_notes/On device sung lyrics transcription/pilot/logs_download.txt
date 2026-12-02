@@ -3,3 +3,5 @@ small /home/user/karaoke/research_notes/On device sung lyrics transcription/pilo
 base /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-base/snapshots/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66
 large-v3-turbo /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf
 medium /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-medium/snapshots/08e178d48790749d25932bbc082711ddcfdfbc4f
+large-v3 /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478
+distil-large-v3.5 /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--distil-whisper--distil-large-v3.5-ct2/snapshots/9793ccc07920e0f830e1dba0343efcdf0ef8c903
