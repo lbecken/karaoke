@@ -133,3 +133,22 @@ textarea { font: inherit; color: inherit; background: var(--panel-2); border: 1p
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Lyrics check (screens/Check.tsx) */
+.notice.warn { border-left-color: var(--warn); }
+.conflicts { list-style: none; padding: 0; margin: 0.5rem 0; }
+.conflict { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0.75rem 0; }
+.conflict.staged { border-color: var(--accent); }
+.conflict-line { font-size: 1.15rem; overflow-wrap: anywhere; }
+.conflict-line mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 0.25rem; padding: 0 0.15rem; font-weight: 700; }
+.conflict-line mark.insert { font-weight: 800; padding: 0 0.3rem; }
+.conflict .heard { color: var(--muted); overflow-wrap: anywhere; }
+.conflict .conflict-actions { margin-top: 0.5rem; }
+.conflict .decision { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.conflict .edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.conflict .edit-row label { flex-basis: 100%; font-weight: 600; }
+.conflict .edit-row input { flex: 1 1 12rem; min-width: 0; }
+button.small { min-height: 2.5rem; padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+details.minor { margin: 1rem 0; }
+details > summary { cursor: pointer; font-weight: 600; min-height: var(--tap); display: list-item; padding: 0.6rem 0; }
+.apply-bar { position: sticky; bottom: 0; background: var(--bg); padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); margin-top: 1rem; }

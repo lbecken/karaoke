@@ -8,6 +8,7 @@ import { useApp } from '../context';
 import { useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href, navigate } from '../router';
+import { DraftFromAudio } from '../components/CheckParts';
 
 export function Lyrics({ id }: { id: string }) {
   const { t, lang, tier } = useApp();
@@ -148,6 +149,8 @@ export function Lyrics({ id }: { id: string }) {
         )}
       </form>
 
+      {!song.lyrics && <DraftFromAudio song={song} language={language} onDraft={changeText} />}
+
       <form
         className="card"
         onSubmit={(e) => {
@@ -192,6 +195,11 @@ export function Lyrics({ id }: { id: string }) {
           <a className="button quiet" href={href(isPlayable(song) ? { name: 'player', id } : { name: 'process', id })}>
             {t('action.cancel')}
           </a>
+          {song.lyrics && (
+            <a className="button quiet" href={href({ name: 'check', id })}>
+              {t('check.link')}
+            </a>
+          )}
         </div>
       </form>
     </section>

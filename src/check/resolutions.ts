@@ -15,6 +15,7 @@ import { cleanLyrics } from '../lyrics/clean';
 import { parseLrc } from '../lyrics/lrc';
 import type { TranscribedWord } from '../workers/protocol';
 import type { Conflict, ConflictFeatures, ConflictKind, LyricsRef } from './conflicts';
+import { wordKeys } from './words';
 
 export type Choice = 'lyrics' | 'heard' | 'edited' | 'ignored';
 
@@ -84,10 +85,47 @@ export function makeResolution(conflict: Conflict, choice: Choice, ctx: Resoluti
   };
 }
 
-/** Conflicts the user has not decided on yet (any recorded choice, 'ignored' included, settles one). */
-export function pendingConflicts<C extends Pick<Conflict, 'id'>>(conflicts: readonly C[], resolutions: readonly Pick<Resolution, 'conflictId'>[]): C[] {
-  const done = new Set(resolutions.map((r) => r.conflictId));
-  return conflicts.filter((c) => !done.has(c.id));
+/**
+ * Seconds a recomputed conflict may move and still count as the one the user settled. Conflict
+ * ids hash the start rounded to 1 s, so re-alignment moving a start from 10.4 s to 10.6 s changes
+ * the id. A few seconds is far below the distance between two repeats of a chorus line.
+ */
+export const SETTLED_TOLERANCE_SECONDS = 3;
+
+/** What pendingConflicts reads from a stored decision; only `conflictId` is required. */
+export type SettledRef = Pick<Resolution, 'conflictId'> & Partial<Pick<Resolution, 'kind' | 'start' | 'lyricsWords' | 'heardWords' | 'finalText' | 'language'>>;
+
+type Comparable = Pick<Conflict, 'id'> & Partial<Pick<Conflict, 'kind' | 'start' | 'lyricsWords' | 'heardWords'>>;
+
+const keysOf = (texts: readonly string[], lang: SongLanguage) => texts.flatMap((t) => wordKeys(t, lang)).join(' ');
+
+/** Same conflict as a decision: same id, or same kind and words with a start within the tolerance. */
+function settles(r: SettledRef, c: Comparable, lang: SongLanguage, tolerance: number): boolean {
+  if (r.conflictId === c.id) return true;
+  if (!r.kind || r.kind !== c.kind || !r.lyricsWords || !r.heardWords || !c.lyricsWords || !c.heardWords) return false;
+  const rs = r.start ?? NaN;
+  const cs = c.start ?? NaN;
+  if (Number.isFinite(rs) !== Number.isFinite(cs) || (Number.isFinite(rs) && Math.abs(rs - cs) > tolerance)) return false;
+  const language = r.language ?? lang;
+  if (keysOf(r.heardWords.map((w) => w.text), language) !== keysOf(c.heardWords.map((w) => w.text), language)) return false;
+  // The lyrics side may read as before the decision, or as its result (an edit the transcript still disagrees with).
+  const lyrics = keysOf(c.lyricsWords, language);
+  return lyrics === keysOf(r.lyricsWords, language) || (r.finalText !== undefined && lyrics === keysOf([r.finalText], language));
+}
+
+/**
+ * Conflicts the user has not decided on yet (any recorded choice, 'ignored' included, settles one).
+ * A decision settles the conflict with its id, and also a recomputed conflict of the same kind
+ * with the same normalised words whose start moved by at most `toleranceSeconds`.
+ */
+export function pendingConflicts<C extends Comparable>(
+  conflicts: readonly C[],
+  resolutions: readonly SettledRef[],
+  options: { language?: SongLanguage; toleranceSeconds?: number } = {},
+): C[] {
+  const lang = options.language ?? 'en';
+  const tolerance = options.toleranceSeconds ?? SETTLED_TOLERANCE_SECONDS;
+  return conflicts.filter((c) => !resolutions.some((r) => settles(r, c, lang, tolerance)));
 }
 
 // ---------- mapping TimingDoc lines back to the raw text ----------

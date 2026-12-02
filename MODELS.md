@@ -37,6 +37,10 @@ cross-attentions that word timestamps need.
 | `whisper-turbo-q4f16` | [whisper-large-v3-turbo_timestamped](https://huggingface.co/onnx-community/whisper-large-v3-turbo_timestamped) | 566 MB | q4f16 / q4f16 |
 | `whisper-turbo-fp16-q4` | same | 1.61 GB | fp16 / q4 |
 
+The app's optional lyrics check (docs/LYRICS-CHECK.md) picks `whisper-turbo-q4f16` (WebGPU with
+f16), `whisper-small-fp32-q4` (WebGPU without f16), `whisper-small-q8` (desktop CPU) or
+`whisper-base-q8` (iOS and other phones, WASM) automatically; Settings can choose any of them.
+
 ## Forced alignment
 
 | id | Repo | Size | Licence |

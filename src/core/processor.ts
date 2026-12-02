@@ -169,8 +169,8 @@ class Processor {
     });
   }
 
-  /** Mono 16 kHz audio for the aligner: the vocal stem, or the original in lyrics-only mode. */
-  private async alignerAudio(song: Song): Promise<Float32Array> {
+  /** Mono 16 kHz audio for the aligner: the vocal stem, or the original in lyrics-only mode. Also what the lyrics check transcribes. */
+  async alignerAudio(song: Song): Promise<Float32Array> {
     if (song.mode === 'karaoke') {
       const vocals = await songFile(song.id, 'vocals');
       if (!vocals) throw new Error('The vocal stem is missing from storage');
@@ -230,7 +230,7 @@ class Processor {
 export const processor = new Processor();
 
 /** Seconds left, from the rate of 'run' progress (model loading is excluded). */
-export function secondsLeft(state: JobState, now = performance.now()): number | undefined {
+export function secondsLeft(state: Pick<JobState, 'phase' | 'fraction' | 'runStartedAt' | 'runStartFraction'>, now = performance.now()): number | undefined {
   if (state.phase !== 'run' || state.runStartedAt === undefined || state.runStartFraction === undefined) return undefined;
   const progressed = state.fraction - state.runStartFraction;
   if (progressed <= 0 || state.fraction >= 1) return undefined;

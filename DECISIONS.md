@@ -334,3 +334,76 @@ So Canta always aligns.
 When alignment cannot run (crashed or failed), a song with synced lyrics can use the LRC line
 times instead. Each line runs to the next (at most 8 s) and its words share it evenly. The
 player shows a note that the timing comes from LRCLIB and may not match the recording.
+
+## D26. The transcript checks the lyrics; it is never their source
+
+Owner decision, 2026-12. Research: reports/On device sung lyrics transcription.md.
+
+- **Measured:** the pilot ran 10 English Jam-ALT songs through the app's own chunking and
+  decoding. Whisper small: 45.4% corpus WER (median 29.9% per song), 37.0% with the loop filter
+  (D28). Large-v3-turbo with the loop filter: 21.2%. No song was under 5% for any system, and an
+  oracle picking the right word from nine systems still missed 7.4%. The literature's best open
+  system is about 20% on Jam-ALT; a perfect studio vocal stem still leaves Whisper large-v2 at
+  about 15%. Our earlier 15.5% on "Sailing" was 84 words of one easy song (95% interval about
+  9-25%).
+- **So:** lyrics come from LRCLIB or the user (D15). The transcript only marks where it disagrees
+  with them; the user decides each disagreement, and the lyrics stay freely editable. A draft
+  from the transcript is offered only for songs without lyrics, with a notice that it has many
+  wrong words.
+- Comparison ignores case, accents, punctuation and spoken-form variants ("gonna", "pra");
+  vocable-only differences are minor (`src/check/words.ts`).
+
+## D27. The lyrics check is optional and started by the user
+
+- It is not a pipeline stage: `pendingStages` never includes it, and its state is
+  `Song.transcription`, outside `Song.stages`, so a failed, cancelled or interrupted check never
+  changes whether a song is ready, playable or failed. It is shown on the check screen only.
+- It reuses the processor's job state, progress, cancel and fresh-worker-per-stage machinery
+  (D5). A page kill (phones run out of memory) is detected at start-up and never retried (D22).
+- It transcribes what the aligner hears (vocal stem, or the original in lyrics-only mode), and
+  only when nothing else is processing: two models at once do not fit a phone.
+- The transcript is stored with the song (`transcript` file next to `timing`). It depends only on
+  the audio, so new lyrics or re-alignment keep it, and conflicts are recomputed without
+  transcribing again.
+- Model per device (`src/core/transcriber.ts`): WebGPU with f16 → turbo q4f16; WebGPU without
+  f16 → small (fp32 encoder, q4 decoder); desktop CPU → small q8; iOS, other phones without
+  WebGPU and devices under 4 GB → base q8 on WASM (Safari kills a page well below 2 GB; turbo
+  needed 1.97 GB on an iPhone 16e). Settings can override it. Before a model's first download,
+  phones always ask, desktops above 100 MB.
+
+## D28. Repetition-loop filter on every transcript
+
+Whisper sometimes repeats a word or a short phrase dozens of times; in the pilot one "bum bum
+bum" loop added about 300 words to one song (185% WER). `derep` cuts any 1- to 4-word sequence
+repeated more than 4 times in a row to 4 repeats (the pilot's `derep_simple`). Measured in the
+pilot: about −8 WER points on Whisper small (45.4% → 37.0%) and on turbo, and it never made a
+song worse. It runs on the worker's words before the transcript is stored.
+
+## D29. Corrections in their own IndexedDB database
+
+Each decision on the check screen is stored as a `Resolution` record (words, times, features,
+choice; no audio) in a separate database, `canta-corrections` (one store keyed by id, with a
+songId index), not in `canta`. Adding a store to `canta` would mean bumping its version, a
+migration that conflicts with parallel work on the song library. The records survive deleting
+a song: they are the classifier's training data and can be exported from Settings as one JSON
+file (schema version, export time, app version, records, current calibration model) for
+training later models. Decisions that `applyResolutions` could not apply are not stored, so
+their conflicts stay open.
+
+## D30. Conflict ordering: a hand-set prior until 30 labelled decisions
+
+A logistic regression over 12 conflict features (kind, word counts, similarity, aligner
+confidence, local agreement, vocables only, whole line, duration) predicts P(the lyrics are
+wrong here); below 15% a conflict goes into the collapsed "minor" group. Its starting weights
+are hand-set, not measured: most disagreements are the model mishearing, so the lyrics win
+unless the aligner was unsure, the spellings differ a lot, or a whole line disagrees. Below 30
+labelled decisions (Keep lyrics = 0; Use what was heard / Edit = 1; Dismiss = no label), or
+with only one label present, `train` returns the prior: fewer samples would only add noise.
+Training is full-batch gradient descent pulled toward the prior, deterministic, and takes
+milliseconds, so the model is kept in memory and re-trained at app start and after each Apply.
+The check needs aligned lyrics: LRC-only timing has no aligner confidence, which the features
+rely on.
+
+A conflict id hashes the start rounded to 1 s, which re-alignment can flip. A decision
+therefore also settles a recomputed conflict of the same kind with the same normalised words
+starting within 3 s, so settled conflicts do not come back after Apply re-aligns.

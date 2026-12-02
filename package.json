@@ -13,6 +13,7 @@
     "fixture": "./scripts/make-fixture.sh",
     "smoke": "node scripts/smoke.mjs",
     "smoke:app": "node scripts/smoke-app.mjs",
+    "smoke:check": "node scripts/smoke-check.mjs",
     "check:browser": "node scripts/browser-checks.mjs"
   },
   "dependencies": {
