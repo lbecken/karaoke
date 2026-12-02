@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+small /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120
+base /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-base/snapshots/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66
+large-v3-turbo /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf
+medium /home/user/karaoke/research_notes/On device sung lyrics transcription/pilot/cache/hf/ct2/models--Systran--faster-whisper-medium/snapshots/08e178d48790749d25932bbc082711ddcfdfbc4f
