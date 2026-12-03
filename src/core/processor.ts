@@ -14,7 +14,8 @@ import { decodeFile } from '../audio/decode';
 import { downmixToMono } from '../audio/pcm';
 import { resample } from '../audio/resample';
 import { cleanLyrics } from '../lyrics/clean';
-import { timingFromAlignment } from '../lyrics/timing';
+import { mergeEditedLines } from '../lyrics/edit';
+import { timingFromAlignment, type TimingDoc } from '../lyrics/timing';
 import { decodeStem, encodeStem } from './stem-codec';
 import { getSong, mutateSong, putSongFile, songFile } from './processor-io';
 import { pendingStages, songStatus, stageFailed, stageFinished, stageStarted, type Song, type StageName } from './song';
@@ -209,7 +210,10 @@ class Processor {
         signal,
       );
       this.update(song.id, { phase: 'save', fraction: 0 });
-      const doc = timingFromAlignment(lines, result.words, lyrics.language, tier.aligner);
+      // Lines the user timed by hand keep their timing if their text did not change.
+      const previousBlob = await songFile(song.id, 'timing-previous');
+      const previous = previousBlob ? (JSON.parse(await previousBlob.text()) as TimingDoc) : undefined;
+      const doc = mergeEditedLines(timingFromAlignment(lines, result.words, lyrics.language, tier.aligner), previous);
       const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
       await putSongFile(song.id, 'timing', blob);
       const ms = performance.now() - t0;

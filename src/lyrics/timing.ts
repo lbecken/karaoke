@@ -34,7 +34,9 @@ export interface TimedLine {
   lrcTime?: number;
 }
 
-export type TimingSource = 'aligned' | 'lrc' | 'none';
+/** aligned: by the aligner; lrc: LRCLIB line times as a fallback; imported: an LRC file's word
+ *  tags chosen by the user; none: text only. */
+export type TimingSource = 'aligned' | 'lrc' | 'imported' | 'none';
 
 export interface TimingDoc {
   version: 1 | 2;
@@ -225,4 +227,40 @@ export function wordProgress(word: { start: number; end: number }, t: number): n
   if (t <= word.start) return 0;
   if (t >= word.end) return 1;
   return (t - word.start) / Math.max(0.01, word.end - word.start);
+}
+
+/**
+ * From an LRC file's enhanced word tags, used as they are (the user chose the file's timing).
+ * Untagged words share the time between their tagged neighbours. The words are marked edited, so
+ * the user's timing survives later re-alignments of other lines. Undefined if the file has no
+ * word tags.
+ */
+export function timingFromLrcWords(lines: LrcLine[], language: SongLanguage, durationS: number): TimingDoc | undefined {
+  const timed = lines.filter((l) => l.time !== undefined && /[\p{L}\p{N}]/u.test(l.text));
+  if (!timed.some((l) => l.words?.some((w) => w.time !== undefined))) return undefined;
+  const out: TimedLine[] = timed.map((line, i) => {
+    const start = line.time!;
+    const nextStart = timed[i + 1]?.time ?? durationS;
+    const end = Math.max(start + 0.2, Math.min(line.end ?? nextStart - 0.1, nextStart, durationS || Infinity));
+    const words = line.words ?? line.text.split(/\s+/).filter(Boolean).map((text) => ({ text, time: undefined }));
+    const starts = words.map((w) => w.time);
+    if (starts[0] === undefined) starts[0] = start;
+    // Fill untagged words between tagged neighbours.
+    for (let k = 0; k < starts.length; k++) {
+      if (starts[k] !== undefined) continue;
+      let j = k;
+      while (j < starts.length && starts[j] === undefined) j++;
+      const from = starts[k - 1]!;
+      const to = j < starts.length ? starts[j]! : end;
+      for (let m = k; m < j; m++) starts[m] = from + ((to - from) * (m - k + 1)) / (j - k + 1);
+      k = j - 1;
+    }
+    const timedWords: TimedWord[] = words.map((w, k) => {
+      const ws = starts[k]!;
+      const we = k + 1 < words.length ? starts[k + 1]! : end;
+      return { text: w.text, start: ws, end: Math.max(ws + 0.01, we), confidence: 1, edited: true, syllables: syllableTiming(w.text, language, ws, Math.max(ws + 0.01, we)) };
+    });
+    return { text: line.text, start: timedWords[0].start, end, words: timedWords, lrcTime: line.time };
+  });
+  return { version: 2, language, timing: 'imported', lines: out, createdAt: Date.now() };
 }

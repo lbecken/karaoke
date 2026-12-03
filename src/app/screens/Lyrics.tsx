@@ -204,6 +204,11 @@ export function Lyrics({ id }: { id: string }) {
               {t('check.link')}
             </a>
           )}
+          {song.files.timing && (
+            <a className="button quiet" href={href({ name: 'edit', id })}>
+              {t('edit.link')}
+            </a>
+          )}
         </div>
       </form>
     </section>

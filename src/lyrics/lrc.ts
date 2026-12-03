@@ -3,16 +3,30 @@
  *
  * - `[mm:ss.xx]` line tags, several per line for repeated lines ("[00:12.00][01:30.00]Chorus").
  * - Metadata tags (`[ar:…]`, `[ti:…]`, `[length:…]`, `[offset:+/-ms]`) are read or skipped.
- * - Enhanced word tags `<mm:ss.xx>` are removed from the text (their times are kept per line).
+ * - Enhanced word tags `<mm:ss.xx>` are removed from the text and kept as per-word times
+ *   (`[00:12.00]<00:12.00>Hello <00:12.50>world <00:13.10>`, the last tag ending the line).
  *
- * LRC times belong to whichever release the author timed. They are hints only: Canta always
- * aligns against the user's own audio (BRIEF.md §5). Full import/export is Phase 5.
+ * LRC times belong to whichever release the author timed, so Canta aligns against the user's own
+ * audio unless the user chooses a file's word timing (sharing corrections of the same recording).
+ * writeLrc exports a timing document in the same enhanced form.
  */
+
+import type { TimingDoc } from './timing';
+
+export interface LrcWord {
+  text: string;
+  /** From the word tag before it; undefined for words between tags. */
+  time?: number;
+}
 
 export interface LrcLine {
   text: string;
   /** Line start in seconds, or undefined for plain (untimed) lines. */
   time?: number;
+  /** Words with their enhanced-LRC tags, when the line has any. */
+  words?: LrcWord[];
+  /** Line end from a trailing word tag, if any. */
+  end?: number;
 }
 
 export interface LrcDocument {
@@ -24,6 +38,30 @@ export interface LrcDocument {
 const LEADING_TIME_TAG = /^\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/;
 const META_TAG = /^\[([a-z]+):(.*)\]$/i;
 const WORD_TAG = /<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g;
+const WORD_TAG_PARTS = /<(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)>/g;
+
+/** Words of a line with their tags; `end` from a trailing tag with no word after it. */
+function wordsOf(content: string): { words: LrcWord[]; end?: number } | undefined {
+  if (!WORD_TAG.test(content)) return undefined;
+  WORD_TAG.lastIndex = 0;
+  const words: LrcWord[] = [];
+  let end: number | undefined;
+  let pending: number | undefined;
+  let last = 0;
+  const take = (text: string) => {
+    const parts = text.split(/\s+/).filter(Boolean);
+    parts.forEach((p, i) => words.push({ text: p, time: i === 0 ? pending : undefined }));
+    if (parts.length) pending = undefined;
+  };
+  for (const m of content.matchAll(WORD_TAG_PARTS)) {
+    take(content.slice(last, m.index));
+    pending = toSeconds(m[1], m[2]);
+    last = (m.index ?? 0) + m[0].length;
+  }
+  take(content.slice(last));
+  if (pending !== undefined) end = pending;
+  return { words, end };
+}
 
 function toSeconds(min: string, sec: string): number {
   return Number(min) * 60 + Number(sec.replace(':', '.'));
@@ -51,17 +89,23 @@ export function parseLrc(text: string): LrcDocument {
       }
     }
     const content = rest.replace(WORD_TAG, '').replace(/\s+/g, ' ').trim();
+    const tagged = wordsOf(rest);
     if (times.length) {
       timed = true;
       if (!content) continue; // timed empty line = instrumental break marker
-      for (const time of times) lines.push({ text: content, time });
+      for (const time of times) lines.push({ text: content, time, ...(tagged && times.length === 1 ? { words: tagged.words, end: tagged.end } : {}) });
     } else if (content) {
       lines.push({ text: content });
     }
   }
   if (timed) {
     const offset = Number(meta.offset ?? 0) / 1000; // LRC offset: positive = lyrics earlier
-    for (const l of lines) if (l.time !== undefined) l.time = Math.max(0, l.time - offset);
+    const shift = (t: number) => Math.max(0, t - offset);
+    for (const l of lines) {
+      if (l.time !== undefined) l.time = shift(l.time);
+      if (l.end !== undefined) l.end = shift(l.end);
+      for (const w of l.words ?? []) if (w.time !== undefined) w.time = shift(w.time);
+    }
     lines.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity));
   }
   return { lines, timed, meta };
@@ -101,4 +145,47 @@ export function lineAgreement(aligned: Array<number | undefined>, lrc: Array<num
     within200: errors.filter((e) => e <= 0.2).length / errors.length,
     within500: errors.filter((e) => e <= 0.5).length / errors.length,
   };
+}
+
+// ---------- writing ----------
+
+function stamp(t: number): string {
+  const cs = Math.max(0, Math.round(t * 100));
+  const m = Math.floor(cs / 6000);
+  const sec = (cs % 6000) / 100;
+  return `${String(m).padStart(2, '0')}:${sec.toFixed(2).padStart(5, '0')}`;
+}
+
+export interface LrcMeta {
+  title?: string;
+  artist?: string;
+  album?: string;
+  lengthS?: number;
+}
+
+/**
+ * A timing document as enhanced LRC: each line starts with its time tag, each word with its own
+ * tag, and a final tag closes the line. Players that ignore word tags still show the lines.
+ */
+export function writeLrc(doc: TimingDoc, meta: LrcMeta, enhanced = true): string {
+  const out: string[] = [];
+  const clean = (s: string) => s.replace(/[[\]\r\n]/g, ' ').trim();
+  if (meta.title) out.push(`[ti:${clean(meta.title)}]`);
+  if (meta.artist) out.push(`[ar:${clean(meta.artist)}]`);
+  if (meta.album) out.push(`[al:${clean(meta.album)}]`);
+  if (meta.lengthS) out.push(`[length:${stamp(meta.lengthS).replace(/\.\d+$/, '')}]`);
+  out.push('[re:Canta]');
+  for (const line of doc.lines) {
+    if (!Number.isFinite(line.start)) {
+      out.push(line.text);
+      continue;
+    }
+    if (!enhanced || line.words.length === 0) {
+      out.push(`[${stamp(line.start)}]${line.text}`);
+      continue;
+    }
+    const words = line.words.map((w) => `<${stamp(w.start)}>${w.text}`).join(' ');
+    out.push(`[${stamp(line.start)}]${words} <${stamp(line.end)}>`);
+  }
+  return out.join('\n') + '\n';
 }

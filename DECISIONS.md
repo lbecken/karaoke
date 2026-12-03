@@ -465,3 +465,36 @@ Separating the clocks fixed two bugs found by the smoke test:
 - the offset was ignored while paused;
 - pausing stored the offset-shifted time, so each pause and resume would have moved playback by
   the offset.
+
+## D35. The timing editor edits lines, not words
+
+Phase 5's editor (`#/edit/<song>`, `src/lyrics/edit.ts`) works on whole lines: play one, nudge
+it by 0.1 s, or tap along to set line starts. A moved line keeps its internal word and syllable
+timing, which the aligner gets right far more often than the line position. An overlapping
+neighbour is squeezed instead of overlapped.
+
+Taps use the lyrics clock (D34), so they are compensated for the user's offset. Edits stay a
+draft, with undo, until Save; leaving with unsaved changes asks first. Line snippets play the
+separated vocal alone (or the original in lyrics-only mode); tap along plays the full song.
+Word-level editing is left for later: the brief asks for line timing by hand, and the lyrics
+check (D26–D30) covers wrong words.
+
+## D36. Hand timing survives re-alignment
+
+Hand-timed words are marked `edited`. Changing the lyrics keeps the old timing aside
+(`timing-previous`). When alignment runs again, lines whose normalised text is unchanged
+(matched by occurrence, with the same word count) get their hand-set timing back.
+
+So the user fixes words and the machine fixes timing, without undoing manual work. Verified in
+the app smoke test: after a word in line 1 changed, the hand-timed lines 2 and 3 were exactly
+where the user put them.
+
+## D37. Enhanced LRC as the sharing format
+
+- **Export** writes `[mm:ss.xx]` line tags, `<mm:ss.xx>` word tags and a closing tag, plus
+  title, artist, album and length. Players that ignore word tags still show the lines.
+- **Import of plain or synced LRC** replaces the lyrics and aligns them as usual.
+- **Import with word tags** offers to use the file's timing as is, for a correction shared for
+  the same recording. Those words are marked edited (D36). Otherwise the words are aligned to
+  the user's recording.
+- The file never leaves the device. Export is a download; import reads a local file.

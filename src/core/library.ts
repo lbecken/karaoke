@@ -1,7 +1,8 @@
 /** High-level access to the on-device song library. */
 
 import { allRecords, deleteFile, deleteSongData, getFile, getRecord, putFile, putRecord, updateRecord } from './db';
-import { recoverInterrupted, songStatus, withLyrics, type Song, type SongLyrics } from './song';
+import type { TimingDoc } from '../lyrics/timing';
+import { recoverInterrupted, songStatus, stageFinished, withLyrics, type Song, type SongLyrics } from './song';
 import type { TierChoice } from './tiers';
 
 export async function addSong(file: File, meta: { title: string; artist: string; album?: string; durationS: number }, tier: TierChoice): Promise<Song> {
@@ -40,9 +41,39 @@ export async function mutateSong(id: string, fn: (song: Song) => Song): Promise<
 
 /** Sets (or clears) a song's lyrics; alignment will run again, separation is kept. */
 export async function setSongLyrics(id: string, lyrics: SongLyrics | undefined): Promise<Song> {
+  // Keep the old timing aside: re-alignment restores the lines the user timed by hand from it.
+  const previous = await getFile(id, 'timing');
+  if (previous) await putFile(id, 'timing-previous', previous);
   const song = await mutateSong(id, (s) => withLyrics(s, lyrics));
   await deleteFile(id, 'timing');
+  if (!lyrics) await deleteFile(id, 'timing-previous');
   return song;
+}
+
+/** Saves an edited timing document (editor) and lets the player reload it. */
+export async function saveTiming(id: string, doc: TimingDoc): Promise<Song> {
+  const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+  await putFile(id, 'timing', blob);
+  return mutateSong(id, (s) => ({ ...s, updatedAt: Date.now(), files: { ...s.files, timing: { name: 'timing', bytes: blob.size } } }));
+}
+
+/**
+ * New lyrics together with their own timing (an LRC file's word tags chosen by the user): no
+ * alignment runs. One record update, so a running job never sees the lyrics without timing.
+ */
+export async function setSongLyricsWithTiming(id: string, lyrics: SongLyrics, doc: TimingDoc, modelId: string): Promise<Song> {
+  const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+  await putFile(id, 'timing', blob);
+  await deleteFile(id, 'timing-previous');
+  return mutateSong(id, (s) => {
+    const next = withLyrics(s, lyrics);
+    return stageFinished({ ...next, files: { ...next.files, timing: { name: 'timing', bytes: blob.size } }, stages: { ...next.stages, align: { status: 'running', attempts: 0, modelId } } }, 'align', 0);
+  });
+}
+
+export async function loadTiming(id: string): Promise<TimingDoc | undefined> {
+  const blob = await getFile(id, 'timing');
+  return blob ? (JSON.parse(await blob.text()) as TimingDoc) : undefined;
 }
 export const saveSong = (song: Song) => putRecord('songs', song);
 export const songFile = (id: string, name: string) => getFile(id, name);

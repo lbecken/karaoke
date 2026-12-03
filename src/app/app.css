@@ -170,3 +170,18 @@ details > summary { cursor: pointer; font-weight: 600; min-height: var(--tap); d
 .offset.compact button { min-height: 2.5rem; padding: 0.3rem 0.7rem; }
 .offset .offset-value { min-width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 .offset .offset-help { flex-basis: 100%; }
+.edit-lines { list-style: none; padding: 0; margin: 0.5rem 0; }
+.edit-lines li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 0.5rem; padding: 0.35rem 0.25rem; border-bottom: 1px solid var(--border); border-radius: 0.3rem; }
+.edit-lines li.selected { background: var(--panel-2); }
+.edit-lines li.playing { outline: 2px solid var(--accent); outline-offset: -2px; }
+.edit-lines button { min-height: 2.5rem; padding: 0.25rem 0.6rem; }
+.edit-lines .icon { width: 2.5rem; }
+.edit-time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+.edit-text { min-width: 0; overflow-wrap: anywhere; }
+.edit-text .badge { margin-left: 0.4rem; font-size: 0.75rem; }
+.edit-nudge { display: flex; gap: 0.25rem; }
+mark.unsure { background: transparent; color: inherit; text-decoration: underline wavy var(--warn); text-underline-offset: 0.2em; }
+.tap-panel { text-align: center; }
+.tap-line { font-size: clamp(1.3rem, 4.5vw, 2.2rem); font-weight: 800; margin: 0.5rem 0; }
+.tap-button { min-width: 10rem; min-height: 4rem; font-size: 1.4rem; }
+@media (max-width: 30rem) { .edit-lines li { grid-template-columns: auto 1fr auto; } .edit-time { grid-column: 2; grid-row: 2; } }

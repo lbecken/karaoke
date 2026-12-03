@@ -1,28 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { songFile } from '../../core/library';
-import { decodeStem } from '../../core/stem-codec';
-import { isPlayable, type Song } from '../../core/song';
+import { isPlayable } from '../../core/song';
 import { cleanLyrics } from '../../lyrics/clean';
 import type { TimingDoc } from '../../lyrics/timing';
-import { StemPlayer } from '../../player/stem-player';
+import type { StemPlayer } from '../../player/stem-player';
+import { loadPlayer } from '../load-player';
 import { LyricsView, StaticLyrics } from '../components/LyricsView';
 import { OffsetControl } from '../components/OffsetControl';
 import { useApp } from '../context';
 import { useJobs, useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href } from '../router';
-
-async function loadPlayer(song: Song): Promise<StemPlayer> {
-  if (song.mode === 'lyrics-only') {
-    const original = await songFile(song.id, 'original');
-    if (!original) throw new Error('original file missing');
-    return new StemPlayer(await StemPlayer.decodeFile(original));
-  }
-  const [instrumental, vocals] = await Promise.all([songFile(song.id, 'instrumental'), songFile(song.id, 'vocals')]);
-  if (!instrumental || !vocals) throw new Error('stems missing');
-  const [a, b] = await Promise.all([decodeStem(instrumental), decodeStem(vocals)]);
-  return new StemPlayer(a, b);
-}
 
 export function Player({ id }: { id: string }) {
   const { t, settings } = useApp();
@@ -196,6 +184,11 @@ export function Player({ id }: { id: string }) {
             <a className="button quiet small" href={href({ name: 'lyrics', id })}>
               {t('action.editLyrics')}
             </a>
+            {timing && timing.timing !== 'none' && (
+              <a className="button quiet small" href={href({ name: 'edit', id })}>
+                {t('edit.link')}
+              </a>
+            )}
             <a className="button quiet small" href={href({ name: 'check', id })}>
               {t('check.link')}
             </a>

@@ -18,6 +18,7 @@ export class StemPlayer {
   private readonly main: AudioBuffer;
   private readonly vocals?: AudioBuffer;
   private readonly vocalGain: GainNode;
+  private readonly mainGain: GainNode;
   private sources: AudioBufferSourceNode[] = [];
   private startedAt = 0;
   private startOffset = 0;
@@ -33,6 +34,8 @@ export class StemPlayer {
     this.vocals = vocals ? (vocals instanceof AudioBuffer ? vocals : this.toBuffer(vocals)) : undefined;
     this.vocalGain = this.context.createGain();
     this.vocalGain.connect(this.context.destination);
+    this.mainGain = this.context.createGain();
+    this.mainGain.connect(this.context.destination);
   }
 
   /** Decodes an encoded file (e.g. the original MP3) into a buffer for playback. */
@@ -62,6 +65,11 @@ export class StemPlayer {
 
   setVocalVolume(volume: number): void {
     this.vocalGain.gain.value = Math.max(0, Math.min(1, volume));
+  }
+
+  /** Volume of the main buffer (instrumental, or the original): 0 plays the guide vocal alone. */
+  setMainVolume(volume: number): void {
+    this.mainGain.gain.value = Math.max(0, Math.min(1, volume));
   }
 
   /** Position of the audio being heard, in seconds (for the time display and seek bar). */
@@ -94,7 +102,7 @@ export class StemPlayer {
       this.sources.push(source);
       return source;
     };
-    const main = start(this.main, this.context.destination);
+    const main = start(this.main, this.mainGain);
     if (this.vocals) start(this.vocals, this.vocalGain);
     main.onended = () => {
       if (this.sources[0] !== main) return;
