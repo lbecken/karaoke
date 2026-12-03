@@ -3,6 +3,7 @@ import { storageUse } from '../../core/library';
 import { autoTier, availableTiers, type TierSetting } from '../../core/tiers';
 import { clearModelCache } from '../../lib/model-cache';
 import { useApp } from '../context';
+import { CheckSettings } from '../components/CheckSettings';
 import { LANGS, type Key, type Lang } from '../i18n';
 
 const LANG_NAMES: Record<Lang, string> = { en: 'English', 'pt-BR': 'Português (Brasil)' };
@@ -85,6 +86,8 @@ export function Settings() {
         </div>
         {message && <p role="status">{message}</p>}
       </div>
+
+      <CheckSettings />
 
       <div className="card">
         <h2>{t('settings.about')}</h2>

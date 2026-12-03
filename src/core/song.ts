@@ -51,8 +51,13 @@ export interface Song {
   tier: TierId;
   status: SongStatus;
   stages: Partial<Record<StageName, StageState>>;
-  files: { original?: StoredFile; instrumental?: StoredFile; vocals?: StoredFile; timing?: StoredFile };
+  files: { original?: StoredFile; instrumental?: StoredFile; vocals?: StoredFile; timing?: StoredFile; transcript?: StoredFile };
   lyrics?: SongLyrics;
+  /**
+   * The optional lyrics-check transcription (docs/LYRICS-CHECK.md). Kept out of `stages`: it is
+   * started only by the user and never affects whether a song is ready, playable or failed.
+   */
+  transcription?: StageState;
 }
 
 /**
@@ -108,6 +113,7 @@ export function recoverInterrupted(song: Song, now = Date.now()): Song {
   for (const [stage, state] of Object.entries(song.stages) as Array<[StageName, StageState]>) {
     if (state.status === 'running') next = withStage(next, stage, { status: 'interrupted', finishedAt: now }, now);
   }
+  if (next.transcription?.status === 'running') next = { ...next, transcription: { ...next.transcription, status: 'interrupted', finishedAt: now } };
   return next;
 }
 

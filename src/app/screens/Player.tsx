@@ -188,6 +188,9 @@ export function Player({ id }: { id: string }) {
             <a className="button quiet small" href={href({ name: 'lyrics', id })}>
               {t('action.editLyrics')}
             </a>
+            <a className="button quiet small" href={href({ name: 'check', id })}>
+              {t('check.link')}
+            </a>
             {!timing && !job && (
               <a className="button quiet small" href={href({ name: 'process', id })}>
                 {t('action.retrySync')}

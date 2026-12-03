@@ -7,6 +7,7 @@ import { Lyrics } from './screens/Lyrics';
 import { Player } from './screens/Player';
 import { Process } from './screens/Process';
 import { Settings } from './screens/Settings';
+import { Check } from './screens/Check';
 
 class ErrorBoundary extends Component<{ message: (e: string) => string; children: ReactNode }, { error?: Error }> {
   override state: { error?: Error } = {};
@@ -38,6 +39,8 @@ function Screen({ route }: { route: Route }) {
       return <Lyrics id={route.id} />;
     case 'settings':
       return <Settings />;
+    case 'check':
+      return <Check id={route.id} />;
   }
 }
 

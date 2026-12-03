@@ -1,0 +1,1736 @@
+{
+ "base_app_vocals_greedy|en": {
+  "system": "base_app_vocals_greedy",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.5760076166296414,
+  "ci_alt": [
+   0.4069282141716091,
+   0.7808133005843508
+  ],
+  "wer_plain": 0.5747899159663865,
+  "ci_plain": [
+   0.4061091336689818,
+   0.7848785679229768
+  ],
+  "S": 0.292922881624881,
+  "D": 0.06537607108854332,
+  "I": 0.21770866391621707,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 98.93473601341248,
+  "rtf": 0.04621485463459041,
+  "config": {
+   "name": "base_app_vocals_greedy",
+   "model": "base",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "large-v3_app_vocals_greedy|en": {
+  "system": "large-v3_app_vocals_greedy",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.19667590027700832,
+  "ci_alt": [
+   0.09027777777777778,
+   0.2971952535059331
+  ],
+  "wer_plain": 0.1966374269005848,
+  "ci_plain": [
+   0.09002433090024331,
+   0.30062749572162006
+  ],
+  "S": 0.07686980609418283,
+  "D": 0.10664819944598337,
+  "I": 0.013157894736842105,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 420.2860448360443,
+  "rtf": 0.4078599540545929,
+  "config": {
+   "name": "large-v3_app_vocals_greedy",
+   "model": "large-v3",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "sub5",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "medium_app_vocals_greedy|en": {
+  "system": "medium_app_vocals_greedy",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.3975069252077562,
+  "ci_alt": [
+   0.1111111111111111,
+   0.6512361914781694
+  ],
+  "wer_plain": 0.3684210526315789,
+  "ci_plain": [
+   0.11030008110300081,
+   0.5801729873586161
+  ],
+  "S": 0.18905817174515235,
+  "D": 0.05332409972299169,
+  "I": 0.15512465373961218,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 283.39741253852844,
+  "rtf": 0.27501854291223393,
+  "config": {
+   "name": "medium_app_vocals_greedy",
+   "model": "medium",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "sub5",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "parakeet_v2_app_vocals|en": {
+  "system": "parakeet_v2_app_vocals",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2615042843541733,
+  "ci_alt": [
+   0.19240648640538288,
+   0.3154847139854365
+  ],
+  "wer_plain": 0.2638655462184874,
+  "ci_plain": [
+   0.18895624787197823,
+   0.32153454722053226
+  ],
+  "S": 0.11996191685179308,
+  "D": 0.12726118692478577,
+  "I": 0.014281180577594414,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 130.92492866516113,
+  "rtf": 0.061158262407292996,
+  "config": {
+   "name": "parakeet_v2_app_vocals",
+   "model": "nemo-parakeet-tdt-0.6b-v2",
+   "quant": "int8",
+   "input": "vocals",
+   "songs": "en"
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "parakeet_v3_app_vocals|en": {
+  "system": "parakeet_v3_app_vocals",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.4039987305617264,
+  "ci_alt": [
+   0.32275194255845985,
+   0.4938013844614129
+  ],
+  "wer_plain": 0.4087394957983193,
+  "ci_plain": [
+   0.32544284779014804,
+   0.5001664815147202
+  ],
+  "S": 0.15772770549032053,
+  "D": 0.23738495715645827,
+  "I": 0.008886067914947636,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 103.38790822029114,
+  "rtf": 0.04829504117469292,
+  "config": {
+   "name": "parakeet_v3_app_vocals",
+   "model": "nemo-parakeet-tdt-0.6b-v3",
+   "quant": "int8",
+   "input": "vocals",
+   "songs": "all"
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "parakeet_v3_app_vocals|es": {
+  "system": "parakeet_v3_app_vocals",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.5384615384615384,
+  "ci_alt": [
+   0.342809364548495,
+   0.7185185185185186
+  ],
+  "wer_plain": 0.5384615384615384,
+  "ci_plain": [
+   0.342809364548495,
+   0.7185185185185186
+  ],
+  "S": 0.1423076923076923,
+  "D": 0.38846153846153847,
+  "I": 0.007692307692307693,
+  "audio_s": 882.612125,
+  "elapsed_s": 40.12074899673462,
+  "rtf": 0.04545682963140193,
+  "config": {
+   "name": "parakeet_v3_app_vocals",
+   "model": "nemo-parakeet-tdt-0.6b-v3",
+   "quant": "int8",
+   "input": "vocals",
+   "songs": "all"
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "small_app_mix_greedy|en": {
+  "system": "small_app_mix_greedy",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.5315772770549032,
+  "ci_alt": [
+   0.2969055428279465,
+   0.8555326061640798
+  ],
+  "wer_plain": 0.5230252100840336,
+  "ci_plain": [
+   0.295998405148992,
+   0.826999292759718
+  ],
+  "S": 0.17613456045699777,
+  "D": 0.1390034909552523,
+  "I": 0.21643922564265314,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 334.38560009002686,
+  "rtf": 0.15619975877800743,
+  "config": {
+   "name": "small_app_mix_greedy",
+   "model": "small",
+   "input": "mix",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_beam5|en": {
+  "system": "small_app_vocals_beam5",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.3878133925737861,
+  "ci_alt": [
+   0.21954763175728773,
+   0.6108439171578728
+  ],
+  "wer_plain": 0.4,
+  "ci_plain": [
+   0.2206361203150571,
+   0.6359395495085389
+  ],
+  "S": 0.20311012377023166,
+  "D": 0.04316090130117423,
+  "I": 0.1415423675023802,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 358.1355686187744,
+  "rtf": 0.16729395468290542,
+  "config": {
+   "name": "small_app_vocals_beam5",
+   "model": "small",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 5,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_fallback|en": {
+  "system": "small_app_vocals_fallback",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.37416693113297367,
+  "ci_alt": [
+   0.23199287016769118,
+   0.516141304845182
+  ],
+  "wer_plain": 0.3808403361344538,
+  "ci_plain": [
+   0.23469975717166727,
+   0.5273734364509591
+  ],
+  "S": 0.15677562678514756,
+  "D": 0.12980006347191367,
+  "I": 0.08759124087591241,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 545.194254398346,
+  "rtf": 0.25467367913346084,
+  "config": {
+   "name": "small_app_vocals_fallback",
+   "model": "small",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_greedy|en": {
+  "system": "small_app_vocals_greedy",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.4535068232307204,
+  "ci_alt": [
+   0.24885329103428896,
+   0.7188862277257775
+  ],
+  "wer_plain": 0.4588235294117647,
+  "ci_plain": [
+   0.251140558731432,
+   0.7281835643395359
+  ],
+  "S": 0.2050142811805776,
+  "D": 0.1047286575690257,
+  "I": 0.1437638844811171,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 400.15501952171326,
+  "rtf": 0.18692227627706587,
+  "config": {
+   "name": "small_app_vocals_greedy",
+   "model": "small",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_prompt_generic|en": {
+  "system": "small_app_vocals_prompt_generic",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.48614958448753465,
+  "ci_alt": [
+   0.16203703703703703,
+   0.822316986496091
+  ],
+  "wer_plain": 0.5007309941520468,
+  "ci_plain": [
+   0.1654501216545012,
+   0.8610687022900764
+  ],
+  "S": 0.21675900277008311,
+  "D": 0.054709141274238225,
+  "I": 0.2146814404432133,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 137.04559183120728,
+  "rtf": 0.13299373004275164,
+  "config": {
+   "name": "small_app_vocals_prompt_generic",
+   "model": "small",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "generic",
+   "compute": "int8",
+   "songs": "sub5",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "small_fw_vocals_cond0|en": {
+  "system": "small_fw_vocals_cond0",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.26385041551246535,
+  "ci_alt": [
+   0.1938534278959811,
+   0.31673195299384443
+  ],
+  "wer_plain": 0.26535087719298245,
+  "ci_plain": [
+   0.19762510602205258,
+   0.3166268894192522
+  ],
+  "S": 0.12534626038781163,
+  "D": 0.10318559556786704,
+  "I": 0.035318559556786706,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 199.4128749370575,
+  "rtf": 0.1935170748803967,
+  "config": {
+   "name": "small_fw_vocals_cond0",
+   "model": "small",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 0,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "es",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "small_fw_vocals_cond0|es": {
+  "system": "small_fw_vocals_cond0",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.3644230769230769,
+  "ci_alt": [
+   0.307153965785381,
+   0.45185185185185184
+  ],
+  "wer_plain": 0.36346153846153845,
+  "ci_plain": [
+   0.30637636080870917,
+   0.45185185185185184
+  ],
+  "S": 0.17115384615384616,
+  "D": 0.17403846153846153,
+  "I": 0.019230769230769232,
+  "audio_s": 882.612125,
+  "elapsed_s": 105.51336288452148,
+  "rtf": 0.11954669542356613,
+  "config": {
+   "name": "small_fw_vocals_cond0",
+   "model": "small",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 0,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "es",
+   "threads": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "small_fw_vocals_cond1|en": {
+  "system": "small_fw_vocals_cond1",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.28435417327832435,
+  "ci_alt": [
+   0.2257583096305904,
+   0.3311977623917735
+  ],
+  "wer_plain": 0.28336134453781514,
+  "ci_plain": [
+   0.2233755596556711,
+   0.3322581790105607
+  ],
+  "S": 0.1342430974293875,
+  "D": 0.09965090447476992,
+  "I": 0.05046017137416693,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 477.72169303894043,
+  "rtf": 0.2231555820454404,
+  "config": {
+   "name": "small_fw_vocals_cond1",
+   "model": "small",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "es",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_fw_vocals_cond1|es": {
+  "system": "small_fw_vocals_cond1",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.3971153846153846,
+  "ci_alt": [
+   0.36203703703703705,
+   0.4519650655021834
+  ],
+  "wer_plain": 0.3971153846153846,
+  "ci_plain": [
+   0.36203703703703705,
+   0.4519650655021834
+  ],
+  "S": 0.19807692307692307,
+  "D": 0.15865384615384615,
+  "I": 0.04038461538461539,
+  "audio_s": 882.612125,
+  "elapsed_s": 134.35799074172974,
+  "rtf": 0.1522276738966505,
+  "config": {
+   "name": "small_fw_vocals_cond1",
+   "model": "small",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "es",
+   "threads": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "small_fw_vocals_vad_cond1|en": {
+  "system": "small_fw_vocals_vad_cond1",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.29986149584487537,
+  "ci_alt": [
+   0.2515549412577747,
+   0.33615635179153097
+  ],
+  "wer_plain": 0.30043859649122806,
+  "ci_plain": [
+   0.2505399568034557,
+   0.33837689133425036
+  ],
+  "S": 0.13088642659279778,
+  "D": 0.13781163434903046,
+  "I": 0.031163434903047092,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 140.19529223442078,
+  "rtf": 0.1360503070514923,
+  "config": {
+   "name": "small_fw_vocals_vad_cond1",
+   "model": "small",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 1,
+   "vad": 1,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "sub5",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "turbo_app_mix_greedy|en": {
+  "system": "turbo_app_mix_greedy",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.2188365650969529,
+  "ci_alt": [
+   0.15299334811529933,
+   0.2768729641693811
+  ],
+  "wer_plain": 0.21564327485380116,
+  "ci_plain": [
+   0.1482059282371295,
+   0.2751031636863824
+  ],
+  "S": 0.07825484764542937,
+  "D": 0.11218836565096953,
+  "I": 0.028393351800554016,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 270.69885301589966,
+  "rtf": 0.26269542638934457,
+  "config": {
+   "name": "turbo_app_mix_greedy",
+   "model": "large-v3-turbo",
+   "input": "mix",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "sub5",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "turbo_app_vocals_greedy|en": {
+  "system": "turbo_app_vocals_greedy",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.292288162488099,
+  "ci_alt": [
+   0.19454627686967926,
+   0.40099462911152023
+  ],
+  "wer_plain": 0.2994957983193277,
+  "ci_plain": [
+   0.1948461168082733,
+   0.4136767451042017
+  ],
+  "S": 0.12821326562995874,
+  "D": 0.06537607108854332,
+  "I": 0.09869882576959696,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 919.6641931533813,
+  "rtf": 0.42959782086505416,
+  "config": {
+   "name": "turbo_app_vocals_greedy",
+   "model": "large-v3-turbo",
+   "input": "vocals",
+   "mode": "app",
+   "beam": 1,
+   "fallback": 0,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "turbo_fw_vocals_cond0|en": {
+  "system": "turbo_fw_vocals_cond0",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2291336083782926,
+  "ci_alt": [
+   0.16309887883051494,
+   0.28845814173379397
+  ],
+  "wer_plain": 0.226890756302521,
+  "ci_plain": [
+   0.15909913175278229,
+   0.28611845191086255
+  ],
+  "S": 0.10790225325293558,
+  "D": 0.09171691526499524,
+  "I": 0.02951443986036179,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 570.2383425235748,
+  "rtf": 0.2663723902110991,
+  "config": {
+   "name": "turbo_fw_vocals_cond0",
+   "model": "large-v3-turbo",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 0,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "all",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "turbo_fw_vocals_cond0|es": {
+  "system": "turbo_fw_vocals_cond0",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.16826923076923078,
+  "ci_alt": [
+   0.09252669039145907,
+   0.25732217573221755
+  ],
+  "wer_plain": 0.16826923076923078,
+  "ci_plain": [
+   0.09252669039145907,
+   0.25732217573221755
+  ],
+  "S": 0.09326923076923077,
+  "D": 0.052884615384615384,
+  "I": 0.022115384615384617,
+  "audio_s": 882.612125,
+  "elapsed_s": 187.20611476898193,
+  "rtf": 0.21210462610513303,
+  "config": {
+   "name": "turbo_fw_vocals_cond0",
+   "model": "large-v3-turbo",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 0,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "all",
+   "threads": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "turbo_fw_vocals_cond1|en": {
+  "system": "turbo_fw_vocals_cond1",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.47254839733417964,
+  "ci_alt": [
+   0.3195564116439934,
+   0.6770453792646571
+  ],
+  "wer_plain": 0.4678991596638655,
+  "ci_plain": [
+   0.3165327465809578,
+   0.6675528843736058
+  ],
+  "S": 0.13138686131386862,
+  "D": 0.24468422722945096,
+  "I": 0.09647730879086004,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 814.8275520801544,
+  "rtf": 0.38062604085321805,
+  "config": {
+   "name": "turbo_fw_vocals_cond1",
+   "model": "large-v3-turbo",
+   "input": "vocals",
+   "mode": "fw",
+   "beam": 1,
+   "fallback": 1,
+   "cond": 1,
+   "vad": 0,
+   "prompt": "none",
+   "compute": "int8",
+   "songs": "en",
+   "threads": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "base_app_vocals_greedy+derep|en": {
+  "system": "base_app_vocals_greedy+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.4484290701364646,
+  "ci_alt": [
+   0.3388767241517094,
+   0.5420626204053058
+  ],
+  "wer_plain": 0.4426890756302521,
+  "ci_plain": [
+   0.336996926054723,
+   0.5310212239590065
+  ],
+  "S": 0.2710250714059029,
+  "D": 0.08981275785464932,
+  "I": 0.08759124087591241,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 98.93473601341248,
+  "rtf": 0.04621485463459041,
+  "config": {
+   "derep_of": "base_app_vocals_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "large-v3_app_vocals_greedy+derep|en": {
+  "system": "large-v3_app_vocals_greedy+derep",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.19667590027700832,
+  "ci_alt": [
+   0.09027777777777778,
+   0.2971952535059331
+  ],
+  "wer_plain": 0.1966374269005848,
+  "ci_plain": [
+   0.09002433090024331,
+   0.30062749572162006
+  ],
+  "S": 0.07686980609418283,
+  "D": 0.10664819944598337,
+  "I": 0.013157894736842105,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 420.2860448360443,
+  "rtf": 0.4078599540545929,
+  "config": {
+   "derep_of": "large-v3_app_vocals_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "medium_app_vocals_greedy+derep|en": {
+  "system": "medium_app_vocals_greedy+derep",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.23614958448753462,
+  "ci_alt": [
+   0.1111111111111111,
+   0.3347202958853444
+  ],
+  "wer_plain": 0.23538011695906433,
+  "ci_plain": [
+   0.11030008110300081,
+   0.3379906852960745
+  ],
+  "S": 0.09141274238227147,
+  "D": 0.12396121883656509,
+  "I": 0.02077562326869806,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 283.39741253852844,
+  "rtf": 0.27501854291223393,
+  "config": {
+   "derep_of": "medium_app_vocals_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "parakeet_v2_app_vocals+derep|en": {
+  "system": "parakeet_v2_app_vocals+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2615042843541733,
+  "ci_alt": [
+   0.19240648640538288,
+   0.3154847139854365
+  ],
+  "wer_plain": 0.2638655462184874,
+  "ci_plain": [
+   0.18895624787197823,
+   0.32153454722053226
+  ],
+  "S": 0.11996191685179308,
+  "D": 0.12726118692478577,
+  "I": 0.014281180577594414,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 130.92492866516113,
+  "rtf": 0.061158262407292996,
+  "config": {
+   "derep_of": "parakeet_v2_app_vocals",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "parakeet_v3_app_vocals+derep|en": {
+  "system": "parakeet_v3_app_vocals+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.4039987305617264,
+  "ci_alt": [
+   0.32275194255845985,
+   0.4938013844614129
+  ],
+  "wer_plain": 0.4087394957983193,
+  "ci_plain": [
+   0.32544284779014804,
+   0.5001664815147202
+  ],
+  "S": 0.15772770549032053,
+  "D": 0.23738495715645827,
+  "I": 0.008886067914947636,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 103.38790822029114,
+  "rtf": 0.04829504117469292,
+  "config": {
+   "derep_of": "parakeet_v3_app_vocals",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "parakeet_v3_app_vocals+derep|es": {
+  "system": "parakeet_v3_app_vocals+derep",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.5384615384615384,
+  "ci_alt": [
+   0.342809364548495,
+   0.7185185185185186
+  ],
+  "wer_plain": 0.5384615384615384,
+  "ci_plain": [
+   0.342809364548495,
+   0.7185185185185186
+  ],
+  "S": 0.1423076923076923,
+  "D": 0.38846153846153847,
+  "I": 0.007692307692307693,
+  "audio_s": 882.612125,
+  "elapsed_s": 40.12074899673462,
+  "rtf": 0.04545682963140193,
+  "config": {
+   "derep_of": "parakeet_v3_app_vocals",
+   "maxrep": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "rover3_turboD_parakeetv2_smallbeam5D|en": {
+  "system": "rover3_turboD_parakeetv2_smallbeam5D",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.21294827039035227,
+  "ci_alt": [
+   0.13899188099642204,
+   0.2707856023276495
+  ],
+  "wer_plain": 0.2134453781512605,
+  "ci_plain": [
+   0.13609719059095757,
+   0.27436140676827475
+  ],
+  "S": 0.10409393843224374,
+  "D": 0.09615994922246905,
+  "I": 0.012694382735639479,
+  "audio_s": 0,
+  "elapsed_s": 0,
+  "rtf": null,
+  "config": {
+   "rover": [
+    "turbo_app_vocals_greedy+derep",
+    "parakeet_v2_app_vocals",
+    "small_app_vocals_beam5+derep"
+   ]
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "rover3_turboD_parakeetv2_smallfwD|en": {
+  "system": "rover3_turboD_parakeetv2_smallfwD",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2116788321167883,
+  "ci_alt": [
+   0.13794142038910198,
+   0.26996525492860673
+  ],
+  "wer_plain": 0.21210084033613447,
+  "ci_plain": [
+   0.13575247190030973,
+   0.272496231446506
+  ],
+  "S": 0.09965090447476992,
+  "D": 0.10092034274833386,
+  "I": 0.011107584893684545,
+  "audio_s": 0,
+  "elapsed_s": 0,
+  "rtf": null,
+  "config": {
+   "rover": [
+    "turbo_app_vocals_greedy+derep",
+    "parakeet_v2_app_vocals",
+    "small_fw_vocals_cond1+derep"
+   ]
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "rover3_turboFWc0_turboAppD_parakeetv2|en": {
+  "system": "rover3_turboFWc0_turboAppD_parakeetv2",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.20152332592827674,
+  "ci_alt": [
+   0.1269348790984772,
+   0.2641216776800407
+  ],
+  "wer_plain": 0.20100840336134454,
+  "ci_plain": [
+   0.1241341623779611,
+   0.2647954348697013
+  ],
+  "S": 0.09901618533798794,
+  "D": 0.08854331958108537,
+  "I": 0.013963821009203427,
+  "audio_s": 0,
+  "elapsed_s": 0,
+  "rtf": null,
+  "config": {
+   "rover": [
+    "turbo_fw_vocals_cond0",
+    "turbo_app_vocals_greedy+derep",
+    "parakeet_v2_app_vocals"
+   ]
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_mix_greedy+derep|en": {
+  "system": "small_app_mix_greedy+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.4201840685496668,
+  "ci_alt": [
+   0.2779373714393617,
+   0.6281667524236172
+  ],
+  "wer_plain": 0.4238655462184874,
+  "ci_plain": [
+   0.2784959320343573,
+   0.6396805367578515
+  ],
+  "S": 0.15455410980641066,
+  "D": 0.16153602031101238,
+  "I": 0.10409393843224374,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 334.38560009002686,
+  "rtf": 0.15619975877800743,
+  "config": {
+   "derep_of": "small_app_mix_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_beam5+derep|en": {
+  "system": "small_app_vocals_beam5+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.27768962234211364,
+  "ci_alt": [
+   0.19999707345624818,
+   0.34462378064715704
+  ],
+  "wer_plain": 0.27899159663865547,
+  "ci_plain": [
+   0.1989958220048066,
+   0.34368715021825824
+  ],
+  "S": 0.1370993335449064,
+  "D": 0.10758489368454459,
+  "I": 0.03300539511266265,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 358.1355686187744,
+  "rtf": 0.16729395468290542,
+  "config": {
+   "derep_of": "small_app_vocals_beam5",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_fallback+derep|en": {
+  "system": "small_app_vocals_fallback+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.32085052364328787,
+  "ci_alt": [
+   0.21756703622280532,
+   0.40363253635803975
+  ],
+  "wer_plain": 0.3236974789915966,
+  "ci_plain": [
+   0.2180873762121279,
+   0.40830805090645494
+  ],
+  "S": 0.146302761028245,
+  "D": 0.1440812440495081,
+  "I": 0.030466518565534752,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 545.194254398346,
+  "rtf": 0.25467367913346084,
+  "config": {
+   "derep_of": "small_app_vocals_fallback",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_app_vocals_greedy+derep|en": {
+  "system": "small_app_vocals_greedy+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.37035861631228184,
+  "ci_alt": [
+   0.2369948553414216,
+   0.4998553393033725
+  ],
+  "wer_plain": 0.37109243697478994,
+  "ci_plain": [
+   0.23719596196237844,
+   0.49612123893551885
+  ],
+  "S": 0.14947635671215487,
+  "D": 0.15201523325928276,
+  "I": 0.06886702634084417,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 400.15501952171326,
+  "rtf": 0.18692227627706587,
+  "config": {
+   "derep_of": "small_app_vocals_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_fw_vocals_cond0+derep|en": {
+  "system": "small_fw_vocals_cond0+derep",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.2610803324099723,
+  "ci_alt": [
+   0.19070133963750985,
+   0.31344221105527637
+  ],
+  "wer_plain": 0.26242690058479534,
+  "ci_plain": [
+   0.19507186858316222,
+   0.3120425815036593
+  ],
+  "S": 0.12534626038781163,
+  "D": 0.10318559556786704,
+  "I": 0.03254847645429363,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 199.4128749370575,
+  "rtf": 0.1935170748803967,
+  "config": {
+   "derep_of": "small_fw_vocals_cond0",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "small_fw_vocals_cond0+derep|es": {
+  "system": "small_fw_vocals_cond0+derep",
+  "lang": "es",
+  "n_songs": 4,
+  "ref_words": 1040,
+  "wer_alt": 0.36730769230769234,
+  "ci_alt": [
+   0.30782918149466193,
+   0.45185185185185184
+  ],
+  "wer_plain": 0.36346153846153845,
+  "ci_plain": [
+   0.30637636080870917,
+   0.45185185185185184
+  ],
+  "S": 0.17403846153846153,
+  "D": 0.17403846153846153,
+  "I": 0.019230769230769232,
+  "audio_s": 882.612125,
+  "elapsed_s": 105.51336288452148,
+  "rtf": 0.11954669542356613,
+  "config": {
+   "derep_of": "small_fw_vocals_cond0",
+   "maxrep": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura",
+   "Esencia_-_NandoMalo_"
+  ]
+ },
+ "small_fw_vocals_cond1+derep|en": {
+  "system": "small_fw_vocals_cond1+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.28213265629958745,
+  "ci_alt": [
+   0.22434872366166447,
+   0.3303731685294326
+  ],
+  "wer_plain": 0.2810084033613445,
+  "ci_plain": [
+   0.22027351703629117,
+   0.33068092897867274
+  ],
+  "S": 0.1342430974293875,
+  "D": 0.09965090447476992,
+  "I": 0.04823865439543002,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 477.72169303894043,
+  "rtf": 0.2231555820454404,
+  "config": {
+   "derep_of": "small_fw_vocals_cond1",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "small_fw_vocals_vad_cond1+derep|en": {
+  "system": "small_fw_vocals_vad_cond1+derep",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.29986149584487537,
+  "ci_alt": [
+   0.2515549412577747,
+   0.33615635179153097
+  ],
+  "wer_plain": 0.30043859649122806,
+  "ci_plain": [
+   0.2505399568034557,
+   0.33837689133425036
+  ],
+  "S": 0.13088642659279778,
+  "D": 0.13781163434903046,
+  "I": 0.031163434903047092,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 140.19529223442078,
+  "rtf": 0.1360503070514923,
+  "config": {
+   "derep_of": "small_fw_vocals_vad_cond1",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "turbo_app_mix_greedy+derep|en": {
+  "system": "turbo_app_mix_greedy+derep",
+  "lang": "en",
+  "n_songs": 5,
+  "ref_words": 1444,
+  "wer_alt": 0.2188365650969529,
+  "ci_alt": [
+   0.15299334811529933,
+   0.2768729641693811
+  ],
+  "wer_plain": 0.21564327485380116,
+  "ci_plain": [
+   0.1482059282371295,
+   0.2751031636863824
+  ],
+  "S": 0.07202216066481995,
+  "D": 0.11842105263157894,
+  "I": 0.028393351800554016,
+  "audio_s": 1030.4665625,
+  "elapsed_s": 270.69885301589966,
+  "rtf": 0.26269542638934457,
+  "config": {
+   "derep_of": "turbo_app_mix_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "The.madpix.project_-_One_Way_Street",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Slingshot_Miracle_-_Whistler",
+   "Rxbyn_-_Bad_Side"
+  ]
+ },
+ "turbo_app_vocals_greedy+derep|en": {
+  "system": "turbo_app_vocals_greedy+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2119961916851793,
+  "ci_alt": [
+   0.13666370506921965,
+   0.27194268750339545
+  ],
+  "wer_plain": 0.21210084033613447,
+  "ci_plain": [
+   0.1327312967801158,
+   0.27504934613665527
+  ],
+  "S": 0.10695017454776261,
+  "D": 0.08854331958108537,
+  "I": 0.016502697556331325,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 919.6641931533813,
+  "rtf": 0.42959782086505416,
+  "config": {
+   "derep_of": "turbo_app_vocals_greedy",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "turbo_fw_vocals_cond0+derep|en": {
+  "system": "turbo_fw_vocals_cond0+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.2272294509679467,
+  "ci_alt": [
+   0.16188310803177938,
+   0.2864684544659565
+  ],
+  "wer_plain": 0.22487394957983192,
+  "ci_plain": [
+   0.15751296498203216,
+   0.28475771598484567
+  ],
+  "S": 0.10695017454776261,
+  "D": 0.0926689939701682,
+  "I": 0.027610282450015868,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 570.2383425235748,
+  "rtf": 0.2663723902110991,
+  "config": {
+   "derep_of": "turbo_fw_vocals_cond0",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ },
+ "turbo_fw_vocals_cond0+derep|es": {
+  "system": "turbo_fw_vocals_cond0+derep",
+  "lang": "es",
+  "n_songs": 3,
+  "ref_words": 706,
+  "wer_alt": 0.20113314447592068,
+  "ci_alt": [
+   0.07017543859649122,
+   0.3028169014084507
+  ],
+  "wer_plain": 0.19688385269121814,
+  "ci_plain": [
+   0.07017543859649122,
+   0.29225352112676056
+  ],
+  "S": 0.10623229461756374,
+  "D": 0.07365439093484419,
+  "I": 0.021246458923512748,
+  "audio_s": 621.012125,
+  "elapsed_s": 132.78264904022217,
+  "rtf": 0.2138165161271564,
+  "config": {
+   "derep_of": "turbo_fw_vocals_cond0",
+   "maxrep": 4
+  },
+  "songs": [
+   "Baila_-_Alfonso_Lugo",
+   "Besando_Sapos_-_Dream_Tabu",
+   "10._Disparan_-_criatura"
+  ]
+ },
+ "turbo_fw_vocals_cond1+derep|en": {
+  "system": "turbo_fw_vocals_cond1+derep",
+  "lang": "en",
+  "n_songs": 10,
+  "ref_words": 3151,
+  "wer_alt": 0.44430339574738176,
+  "ci_alt": [
+   0.28156668128914447,
+   0.6545213646902948
+  ],
+  "wer_plain": 0.4443697478991597,
+  "ci_plain": [
+   0.2822259438820506,
+   0.6528866195857788
+  ],
+  "S": 0.0901301174230403,
+  "D": 0.2868930498254522,
+  "I": 0.06728022849888925,
+  "audio_s": 2140.7561875,
+  "elapsed_s": 814.8275520801544,
+  "rtf": 0.38062604085321805,
+  "config": {
+   "derep_of": "turbo_fw_vocals_cond1",
+   "maxrep": 4
+  },
+  "songs": [
+   "HILA_-_Give_Me_the_Same",
+   "Kinematic_-_Peyote",
+   "The.madpix.project_-_One_Way_Street",
+   "Wordsmith_-_The_Statement",
+   "Lower_Loveday_-_Is_It_Right_",
+   "Ridgway_-_Fire_Inside",
+   "Slingshot_Miracle_-_Whistler",
+   "The_Rinn_-_Voices__2017_Version_",
+   "Rxbyn_-_Bad_Side",
+   "Cortez_-_Feel__Stripped_"
+  ]
+ }
+}

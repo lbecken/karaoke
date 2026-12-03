@@ -6,6 +6,8 @@ import { detectLang, formatBytes, translate, type Key, type Lang } from './i18n'
 export interface Settings {
   lang?: Lang;
   tier: TierSetting;
+  /** Lyrics-check speech model: 'auto' (or unset) or a models.json id (core/transcriber.ts). */
+  transcriber?: string;
 }
 
 const SETTINGS_KEY = 'canta-settings';

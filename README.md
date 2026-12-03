@@ -19,6 +19,9 @@ and duration.
     plus a guide-vocal slider.
   - Devices that cannot remove vocals, such as phones without WebGPU, get lyrics-only mode.
   - Version 1 has no transcription (DECISIONS.md D15).
+  - Optional lyrics check: a speech model listens to the song and you settle each place where it
+    disagrees with the lyrics, or drafts lyrics for a song without any
+    ([docs/LYRICS-CHECK.md](docs/LYRICS-CHECK.md)).
 - **Benchmark:** **https://lbecken.github.io/karaoke/bench/** (Phase 0, see
   [docs/PHASE0.md](docs/PHASE0.md)).
 - **Phase notes:** [docs/PHASE1.md](docs/PHASE1.md) and [docs/PHASE2.md](docs/PHASE2.md). The

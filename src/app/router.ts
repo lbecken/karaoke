@@ -6,7 +6,8 @@ export type Route =
   | { name: 'process'; id: string }
   | { name: 'player'; id: string }
   | { name: 'lyrics'; id: string }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'check'; id: string };
 
 export function parseHash(hash: string): Route {
   const [, a, b] = hash.replace(/^#/, '').split('/');
@@ -15,6 +16,7 @@ export function parseHash(hash: string): Route {
   if (a === 'process' && b) return { name: 'process', id: decodeURIComponent(b) };
   if (a === 'song' && b) return { name: 'player', id: decodeURIComponent(b) };
   if (a === 'lyrics' && b) return { name: 'lyrics', id: decodeURIComponent(b) };
+  if (a === 'check' && b) return { name: 'check', id: decodeURIComponent(b) };
   return { name: 'library' };
 }
 
@@ -32,6 +34,8 @@ export function href(route: Route): string {
       return `#/song/${encodeURIComponent(route.id)}`;
     case 'lyrics':
       return `#/lyrics/${encodeURIComponent(route.id)}`;
+    case 'check':
+      return `#/check/${encodeURIComponent(route.id)}`;
   }
 }
 
