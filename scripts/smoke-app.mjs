@@ -105,7 +105,7 @@ try {
   await page.click('button.play');
   await page.waitForFunction(() => /0:0[3-9]/.test(document.querySelector('.clock').textContent), null, { timeout: 15000 });
   const lineAt3 = await page.textContent('.lyrics-view .current');
-  const fills = await page.$$eval('.lyrics-view .current .word', (ws) => ws.map((w) => w.style.getPropertyValue('--fill')));
+  const fills = await page.$$eval('.lyrics-view .current .syl', (ws) => ws.map((w) => w.style.getPropertyValue('--fill')));
   const clock = await page.textContent('.clock');
   await page.click('button.play');
   const played = Number(clock.split('/')[0].split(':')[1]);
@@ -125,6 +125,60 @@ try {
   await seekTo(0.5);
   await page.waitForTimeout(200);
   check((await page.textContent('.lyrics-view .current')).includes('♪') && /morning light/i.test(await page.textContent('.lyrics-view .next')), 'intro shows a rest and the first line as next');
+
+  // Phase 3: syllables and the ball. Read the stored timing to know the onsets.
+  const timingDoc = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open('canta');
+        req.onsuccess = () => {
+          const songs = req.result.transaction('songs').objectStore('songs').getAll();
+          songs.onsuccess = () => {
+            const song = songs.result.find((x) => x.title === 'Morning Light');
+            const file = req.result.transaction('files').objectStore('files').get(`${song.id}/timing`);
+            file.onsuccess = () => file.result.blob.text().then((text) => resolve(JSON.parse(text)));
+          };
+        };
+      }),
+  );
+  const syl0 = timingDoc.lines[0].words.flatMap((w) => w.syllables);
+  check(timingDoc.version === 2 && syl0.map((x) => x.text).join('|').includes('morn|ing'), `timing has syllables (${syl0.map((x) => x.text).join('|')})`);
+  const k = syl0.findIndex((x) => x.text === 'ing');
+  const ballAtSyllable = async (time, index) => {
+    await seekTo(time);
+    await page.waitForTimeout(250);
+    return page.evaluate((i) => {
+      const view = document.querySelector('.lyrics-view').getBoundingClientRect();
+      const syl = document.querySelectorAll('.lyrics-view .current .syl')[i].getBoundingClientRect();
+      const ball = document.querySelector('.lyrics-view .ball');
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(ball.style.transform);
+      return { ballX: Number(m?.[1]), ballY: Number(m?.[2]), sylX: syl.left - view.left + syl.width / 2, sylTop: syl.top - view.top, opacity: ball.style.opacity };
+    }, index);
+  };
+  const landed = await ballAtSyllable(syl0[k].start + 0.005, k);
+  check(landed.opacity === '1' && Math.abs(landed.ballX - landed.sylX) < 3 && Math.abs(landed.ballY - landed.sylTop) < 3, `ball rests on "ing" at its onset (ball x ${landed.ballX.toFixed(0)}, syllable x ${landed.sylX.toFixed(0)})`);
+  const flying = await ballAtSyllable(syl0[k].start - 0.1, k);
+  check(flying.ballY < flying.sylTop - 2, `ball is in the air just before the onset (${(flying.sylTop - flying.ballY).toFixed(0)} px up)`);
+
+  // Offset: +1 s makes the lyrics later, so 7.9 s shows what 6.9 s showed.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('canta-settings') ?? '{}');
+    localStorage.setItem('canta-settings', JSON.stringify({ ...s, offsetMs: 1000 }));
+  });
+  await page.reload();
+  await page.waitForSelector('.lyrics-view');
+  await page.waitForSelector('button.play:not([disabled])');
+  // At 7.4 s line 2 is showing; with +1 s the lyrics read 6.4 s: the rest between lines 1 and 2.
+  await seekTo(7.4);
+  await page.waitForTimeout(250);
+  const offsetLine = await page.textContent('.lyrics-view .current');
+  check((await page.textContent('.offset-value')).includes('+1000'), 'offset setting shown in the player');
+  check(offsetLine.includes('♪'), `offset +1000 ms shifts the lyrics later (rest at 7.4 s: "${offsetLine.trim()}")`);
+  await page.click('.offset button.quiet'); // Reset
+  await page.waitForTimeout(250);
+  await seekTo(7.4);
+  await page.waitForTimeout(250);
+  check(/sing together/i.test(await page.textContent('.lyrics-view .current')), 'offset reset restores the timing (line 2 at 7.4 s)');
   const before = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
   await page.click('button[aria-label="Forward 5 seconds"]');
   const jumped = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);

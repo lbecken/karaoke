@@ -77,9 +77,16 @@ handle(async (data) => {
   const v0 = performance.now();
   logSoftmaxRows(logits, frames, vocabSize, allowed);
   const words = parseLyrics(request.lyrics, LANGUAGES[request.language ?? 'en'].alignerText);
-  const { tokens, tokenWord } = buildTokens(words, charIds, starId);
+  const { tokens, tokenWord, tokenChar } = buildTokens(words, charIds, starId);
   const { spans } = ctcForcedAlign({ logProbs: logits, frames, vocabSize, tokens, blankId, starId });
-  const timed = wordTimings(words, spans, tokenWord, (model.frameSamples ?? 320) / 16000);
+  const frameSeconds = (model.frameSamples ?? 320) / 16000;
+  const timed = wordTimings(words, spans, tokenWord, frameSeconds);
+  // Per-character onsets, for syllable timing (Phase 3).
+  const charStarts = words.map((w) => new Array<number>([...w.norm].length).fill(NaN));
+  for (const span of spans) {
+    const w = tokenWord[span.index];
+    if (w >= 0) charStarts[w][tokenChar[span.index]] = span.start * frameSeconds;
+  }
   const viterbiMs = performance.now() - v0;
   stats.hostMs += viterbiMs;
 
@@ -92,7 +99,7 @@ handle(async (data) => {
   stats.extra.backpointerMB = Math.round((frames * (2 * tokens.length + 1)) / 2 ** 20);
 
   const result: AlignResult = {
-    words: timed.map((w) => ({ text: w.text, line: w.line, start: w.start, end: w.end, confidence: w.confidence })),
+    words: timed.map((w, i) => ({ text: w.text, line: w.line, start: w.start, end: w.end, confidence: w.confidence, norm: w.norm, charStarts: charStarts[i] })),
     frames,
     tokens: tokens.length,
   };

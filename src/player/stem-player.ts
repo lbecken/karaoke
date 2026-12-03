@@ -64,11 +64,19 @@ export class StemPlayer {
     this.vocalGain.gain.value = Math.max(0, Math.min(1, volume));
   }
 
-  /** Current song position in seconds. */
+  /** Position of the audio being heard, in seconds (for the time display and seek bar). */
   currentTime(): number {
     if (!this.playing) return this.position;
     const latency = this.context.outputLatency || this.context.baseLatency || 0;
-    return Math.max(0, Math.min(this.duration, songPosition(this.context.currentTime, this.startedAt, this.startOffset, latency, this.offsetMs)));
+    return Math.max(0, Math.min(this.duration, songPosition(this.context.currentTime, this.startedAt, this.startOffset, latency, 0)));
+  }
+
+  /**
+   * The time the lyrics should show: the audio position minus the user's offset (positive offset
+   * = lyrics later, for speakers that delay the sound). Applies while paused too.
+   */
+  lyricsTime(): number {
+    return this.currentTime() - this.offsetMs / 1000;
   }
 
   /** Must be called from a user gesture the first time (autoplay rules). */

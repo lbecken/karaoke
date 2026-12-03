@@ -8,15 +8,16 @@ each word is sung, and plays the instrumental with the lyrics in sync.
 downloads from Hugging Face and, later, an optional lyrics lookup that sends only title, artist
 and duration.
 
-## Status: Phase 2 (lyrics and alignment)
+## Status: Phase 3 (bouncing ball)
 
 - **App:** **https://lbecken.github.io/karaoke/**
   - Add a song from your device. Canta removes the vocals on the device and keeps the song in
     a library.
   - Find the lyrics on LRCLIB inside the app, or paste them. Canta times every word against
     the recording.
-  - The player shows the current and next line, with the words filling in as they are sung,
-    plus a guide-vocal slider.
+  - The player shows the current and next line. Syllables fill in as they are sung, a ball
+    lands on each one, and a 3-2-1 count-in follows long instrumental breaks. A guide-vocal
+    slider and a lyrics timing offset (for Bluetooth speakers) are included.
   - Devices that cannot remove vocals, such as phones without WebGPU, get lyrics-only mode.
   - Version 1 has no transcription (DECISIONS.md D15).
   - Optional lyrics check: a speech model listens to the song and you settle each place where it
@@ -24,7 +25,8 @@ and duration.
     ([docs/LYRICS-CHECK.md](docs/LYRICS-CHECK.md)).
 - **Benchmark:** **https://lbecken.github.io/karaoke/bench/** (Phase 0, see
   [docs/PHASE0.md](docs/PHASE0.md)).
-- **Phase notes:** [docs/PHASE1.md](docs/PHASE1.md) and [docs/PHASE2.md](docs/PHASE2.md). The
+- **Phase notes:** [docs/PHASE1.md](docs/PHASE1.md), [docs/PHASE2.md](docs/PHASE2.md) and
+  [docs/PHASE3.md](docs/PHASE3.md). The
   original brief is [docs/BRIEF.md](docs/BRIEF.md).
 - **Design decisions:** [DECISIONS.md](DECISIONS.md).
 - **Models and their licences:** [MODELS.md](MODELS.md) and [models.json](models.json).

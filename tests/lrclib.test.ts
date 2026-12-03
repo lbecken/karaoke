@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lrclibSearchPageUrl, lyricsOf, rankResults, type LrclibTrack } from '../src/lyrics/lrclib';
+import { lrclibSearchPageUrl, lyricsOf, rankResults, webLyricsSearchUrl, type LrclibTrack } from '../src/lyrics/lrclib';
 
 const track = (id: number, duration: number, synced: boolean, plain = true, instrumental = false): LrclibTrack => ({
   id,
@@ -26,5 +26,7 @@ describe('LRCLIB helpers', () => {
   it('builds the website search link', () => {
     expect(lrclibSearchPageUrl(' Sailing Christopher Cross ')).toBe('https://lrclib.net/search/Sailing%20Christopher%20Cross');
     expect(lrclibSearchPageUrl('')).toBe('https://lrclib.net/');
+    expect(webLyricsSearchUrl('Passarim Tom Jobim', true)).toBe('https://duckduckgo.com/?q=Passarim%20Tom%20Jobim%20letra');
+    expect(webLyricsSearchUrl('Sailing', false)).toBe('https://duckduckgo.com/?q=Sailing%20lyrics');
   });
 });

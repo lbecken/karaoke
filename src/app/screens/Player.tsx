@@ -6,6 +6,7 @@ import { cleanLyrics } from '../../lyrics/clean';
 import type { TimingDoc } from '../../lyrics/timing';
 import { StemPlayer } from '../../player/stem-player';
 import { LyricsView, StaticLyrics } from '../components/LyricsView';
+import { OffsetControl } from '../components/OffsetControl';
 import { useApp } from '../context';
 import { useJobs, useSong } from '../hooks';
 import { formatClock } from '../i18n';
@@ -24,7 +25,7 @@ async function loadPlayer(song: Song): Promise<StemPlayer> {
 }
 
 export function Player({ id }: { id: string }) {
-  const { t } = useApp();
+  const { t, settings } = useApp();
   const { song } = useSong(id);
   const job = useJobs().get(id);
   const [player, setPlayer] = useState<StemPlayer>();
@@ -76,6 +77,13 @@ export function Player({ id }: { id: string }) {
   const plainLines = useMemo(() => (song?.lyrics ? cleanLyrics(song.lyrics.text).lines.map((l) => l.text) : []), [song?.lyrics]);
 
   useEffect(() => player?.setVocalVolume(guide), [player, guide]);
+
+  // The lyrics offset applies to the clock the lyrics and the ball read.
+  useEffect(() => {
+    if (!player) return;
+    player.offsetMs = settings.offsetMs ?? 0;
+    setSeekTick((n) => n + 1);
+  }, [player, settings.offsetMs]);
 
   // Time display and seek bar follow the audio clock, updated outside React each frame.
   const paint = useCallback(() => {
@@ -246,6 +254,7 @@ export function Player({ id }: { id: string }) {
             <span className="muted small">{Math.round(guide * 100)}%</span>
           </label>
         )}
+        {timing && timing.timing !== 'none' && <OffsetControl compact />}
         <p className="muted small">{t('player.keys')}</p>
       </div>
     </section>

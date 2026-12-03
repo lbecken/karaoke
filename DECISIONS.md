@@ -407,3 +407,61 @@ rely on.
 A conflict id hashes the start rounded to 1 s, which re-alignment can flip. A decision
 therefore also settles a recomputed conflict of the same kind with the same normalised words
 starting within 3 s, so settled conflicts do not come back after Apply re-aligns.
+
+## D31. Syllables by rule, per language
+
+`src/lyrics/syllables.ts`. Brazilian Portuguese uses its normative syllabification rules. These
+are regular: all 45 test words come out right, including diphthongs and hiatus (*sau-da-de*,
+*ra-i-nha*), digraphs (*fi-lho*, *quan-do*) and clusters (*a-bra-ço*, *abs-tra-to*). English
+spelling has no reliable rules, so English uses a heuristic, plus an exception list for common
+lyric words:
+- vowel groups;
+- silent final *e*, *-ed* and *-es*;
+- *-le*, *-ing* and *-ed* after t/d as syllables;
+- consonant clusters and digraphs;
+- compounds such as *some-thing*.
+
+Alternatives were TeX hyphenation patterns (they hyphenate rather than syllabify, they skip the
+edges of words, and their licence restricts modification) and the CMU pronouncing dictionary
+(3.6 MB). The syllables of a word always join back to the displayed word. Users will correct
+the rest in the editor (Phase 5).
+
+## D32. Syllable onsets come from the aligner's letters
+
+The MMS aligner already times every letter, so the align worker returns each word's
+per-letter onsets. Each syllable starts at its first aligned letter: on the fixture, *morn*
+started at 2.20 s and *ing* at 2.50 s.
+
+This needs no extra model or onset detection on the vocal stem, which the brief left optional.
+When the aligner's letters don't map one-to-one onto the displayed word (numbers spoken as
+words), or onsets are missing, the word's syllables share its span in proportion to their
+length. Timing documents are now version 2. Version 1 documents get proportional syllables when
+loaded, so songs synced before Phase 3 still show the ball.
+
+## D33. How the ball moves
+
+`src/player/ball.ts` holds pure functions, unit-tested. The view only measures syllable
+positions and draws.
+- **Landing:** the ball lands on each syllable exactly at its onset.
+- **Held notes:** it rests on the syllable and takes off at most 0.55 s before the next onset,
+  so it doesn't drift slowly across the screen.
+- **Hop height:** grows with the hop's duration, capped at 0.9× the line's font size.
+- **Short gaps:** the next line appears up to 0.6 s early (never before the previous line's last
+  syllable has landed), and the ball hops onto its first syllable.
+- **Long gaps (≥ 3.5 s of silence):** the display rests (♪ and the next line), then a 3-2-1
+  count-in of up to 3 s, with a small hop on each beat, lands on the first syllable.
+- **Reduced motion:** the ball moves from syllable to syllable without flying.
+
+## D34. Two clocks: what you hear and what the lyrics show
+
+`StemPlayer.currentTime()` is the audio position, corrected for output latency; the time
+display and seek bar use it. `lyricsTime()` subtracts the user's offset; the lyrics and the ball
+use it, paused or playing.
+
+The offset is a device setting (Settings and a compact control in the player, ±50 ms steps).
+Positive values make the lyrics later, for Bluetooth speakers.
+
+Separating the clocks fixed two bugs found by the smoke test:
+- the offset was ignored while paused;
+- pausing stored the offset-shifted time, so each pause and resume would have moved playback by
+  the offset.

@@ -95,6 +95,10 @@ export interface AlignedWord {
   start: number;
   end: number;
   confidence: number;
+  /** What the aligner heard for this word (romanised, numbers spoken). */
+  norm?: string;
+  /** Start time of each character of `norm`, NaN where a character was not aligned. */
+  charStarts?: number[];
 }
 
 export interface AlignResult {
