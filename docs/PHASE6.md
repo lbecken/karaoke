@@ -67,7 +67,7 @@ the self-made 20 s fixture. Nothing in this phase was tried on a phone yet.
 | 3 | Offline use | Verified: Settings → Use offline downloaded the app (13 files, 30 MB) and both models (422 MB, about 20–30 s here). With the server stopped and the network cut, the app reloaded, stayed cross-origin isolated, separated and synced a new song in 42 s, played it with synced lyrics, and played it again after another offline reload. LRCLIB search was disabled with a note. With the models removed, adding a song explained why it could not start, and re-syncing stopped at once with the reason. No requests left the device while offline |
 | 4 | Accessibility | Verified: axe-core found no violations in 41 runs (every screen, light and dark, English and Portuguese, plus the add form and a failed sync). First fixed: four buttons whose visible text ("−5 s", "−50") was not part of their accessible name. Keyboard: skip link first, moves focus to the content; a new screen focuses its content; visible focus outline; the player started by Tab and Enter alone |
 | 5 | Documentation | Done: README user guide and developer notes, docs/ARCHITECTURE.md, docs/LANGUAGES.md, MODELS.md (models per device tier), DECISIONS.md D38–D40 |
-| 6 | Tests, CI, deploy | Verified locally; CI and the deploy run on push |
+| 6 | Tests, CI, deploy | Verified: CI and the Pages deploy passed. On the live site, headless Chromium became isolated, cached the 13 app files (30 MB) and reloaded offline, still isolated, with the offline badge |
 
 ### Not verified here
 
