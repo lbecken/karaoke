@@ -1,0 +1,8 @@
+# Downloaded songs and lyrics, model outputs and anything else that contains lyrics or audio.
+# Only scores and counts (results/) are committed: lyrics are never committed (docs/BRIEF.md §11).
+data/
+outputs/
+derived/
+jamendolyrics/
+lyrics/
+subsets/
