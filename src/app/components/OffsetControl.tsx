@@ -13,14 +13,16 @@ export function OffsetControl({ compact = false }: { compact?: boolean }) {
       <span id="offset-label" className="offset-label">
         {t('offset.label')}
       </span>
-      <button type="button" onClick={() => set(value - STEP)} aria-label={t('offset.earlier')} title={t('offset.earlier')}>
+      <button type="button" onClick={() => set(value - STEP)} title={t('offset.earlier')}>
         −{STEP}
+        <span className="visually-hidden"> ms: {t('offset.earlier')}</span>
       </button>
       <output className="offset-value" aria-labelledby="offset-label" aria-live="polite">
         {t('offset.value', { ms: value > 0 ? `+${value}` : value })}
       </output>
-      <button type="button" onClick={() => set(value + STEP)} aria-label={t('offset.later')} title={t('offset.later')}>
+      <button type="button" onClick={() => set(value + STEP)} title={t('offset.later')}>
         +{STEP}
+        <span className="visually-hidden"> ms: {t('offset.later')}</span>
       </button>
       {value !== 0 && (
         <button type="button" className="quiet" onClick={() => set(0)}>

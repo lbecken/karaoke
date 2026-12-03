@@ -21,9 +21,9 @@ const CACHE_NAME = 'canta-models-v1';
 
 export type ProgressFn = (loaded: number, total: number) => void;
 
-async function openCache(): Promise<Cache | undefined> {
+async function openCache(name = CACHE_NAME): Promise<Cache | undefined> {
   try {
-    return await caches.open(CACHE_NAME);
+    return await caches.open(name);
   } catch {
     return undefined; // e.g. private browsing; download every time
   }
@@ -43,12 +43,27 @@ export async function fetchModelFile(file: ModelFileRef, onProgress?: ProgressFn
     onProgress?.(data.byteLength, data.byteLength);
     return { data, fromCache: true, downloadMs: performance.now() - started, verifyMs: 0 };
   }
+  const { data, verifyMs } = await download(file, cache, onProgress, signal);
+  return { data, fromCache: false, downloadMs: performance.now() - started - verifyMs, verifyMs };
+}
 
+/**
+ * Downloads a file into a cache ahead of time (offline use) unless it is there already. Models
+ * loaded by transformers.js go to its own cache ('transformers-cache'), under the same URL.
+ */
+export async function prefetchModelFile(file: ModelFileRef, cacheName = CACHE_NAME, onProgress?: ProgressFn, signal?: AbortSignal): Promise<void> {
+  const cache = await openCache(cacheName);
+  if (!cache) throw new Error('This browser does not allow storing files (private browsing?)');
+  if (await cache.match(file.url)) return;
+  await download(file, cache, onProgress, signal);
+  if (!(await cache.match(file.url))) throw new Error('Not enough storage space for the models');
+}
+
+async function download(file: ModelFileRef, cache: Cache | undefined, onProgress?: ProgressFn, signal?: AbortSignal): Promise<{ data: Uint8Array; verifyMs: number }> {
   const response = await fetch(file.url, { signal, mode: 'cors', credentials: 'omit' });
   if (!response.ok || !response.body) throw new Error(`Download failed (${response.status}) for ${file.url}`);
   const total = Number(response.headers.get('content-length')) || file.bytes || 0;
   const data = await readAll(response.body, total, onProgress);
-  const downloadMs = performance.now() - started;
 
   let verifyMs = 0;
   if (file.bytes && data.byteLength !== file.bytes) {
@@ -61,11 +76,14 @@ export async function fetchModelFile(file: ModelFileRef, onProgress?: ProgressFn
     if (digest !== file.sha256) throw new Error(`Checksum mismatch for ${file.url}`);
   }
   try {
-    await cache?.put(file.url, new Response(data as Uint8Array<ArrayBuffer>, { headers: { 'content-type': 'application/octet-stream' } }));
+    await cache?.put(
+      file.url,
+      new Response(data as Uint8Array<ArrayBuffer>, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(data.byteLength) } }),
+    );
   } catch (error) {
     console.warn('Could not cache model file (quota?)', file.url, error);
   }
-  return { data, fromCache: false, downloadMs, verifyMs };
+  return { data, verifyMs };
 }
 
 async function readAll(body: ReadableStream<Uint8Array>, total: number, onProgress?: ProgressFn): Promise<Uint8Array> {

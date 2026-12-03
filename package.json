@@ -14,7 +14,9 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:app": "node scripts/smoke-app.mjs",
     "smoke:check": "node scripts/smoke-check.mjs",
-    "check:browser": "node scripts/browser-checks.mjs"
+    "check:browser": "node scripts/browser-checks.mjs",
+    "smoke:offline": "node scripts/smoke-offline.mjs",
+    "a11y": "node scripts/a11y.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
@@ -28,6 +30,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "@webgpu/types": "0.1.74",
+    "axe-core": "4.14.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"

@@ -498,3 +498,52 @@ where the user put them.
   the same recording. Those words are marked edited (D36). Otherwise the words are aligned to
   the user's recording.
 - The file never leaves the device. Export is a download; import reads a local file.
+
+## D38. Song languages are packs
+
+Each song language is a folder in `src/languages/<code>/` with its number words, syllable rules
+and a pack entry: aligner, Whisper code, optional accuracy pack, words for detecting the
+language, and lyrics-check data. Shared code (aligner text, syllables, numbers, the lyrics check,
+the align stage's choice of model) asks the pack and never checks for a language itself. Adding
+a language is a folder plus one line in `src/languages/index.ts` (docs/LANGUAGES.md); a test
+checks every registered pack.
+
+Settings has the languages the user sings in (all by default). They limit language detection and
+the lyrics language menu (plus a song's current language), and decide which models the offline
+download fetches. Interface languages stay separate (`src/app/i18n.ts`).
+
+## D39. Offline use: the one service worker caches the app
+
+A scope has one service worker, so `public/sw.js` does both jobs: it adds the isolation headers
+(D4) and caches the app. The build writes the list of the app's files and a hash of their
+contents into it (`vite.config.ts`, about 30 MB, mostly ONNX Runtime's WASM; source maps are left
+out). The cache is named after the hash.
+
+- **First visit.** The worker takes control at once, so the page reloads into isolation without
+  waiting for 30 MB. The app then asks it to cache the files, and asks again at every start
+  while online, which fills any gaps.
+- **Updates.** A new worker caches its version completely, then waits. The app shows "A new
+  version is ready · Reload"; otherwise the update applies once every tab is closed. A running
+  page never loses the files of its own version.
+- **Serving.** Pages come from the network first, with a 4 s timeout, then from the cache.
+  Other files come from the cache first. Every same-origin response gets the isolation headers,
+  cached or not.
+- **Models.** These stay in the app's own caches (`canta-models-v1`, and `transformers-cache` for
+  transformers.js), which the worker never deletes. Settings → **Use offline** lists the app,
+  the separation model for this device and the aligner for the user's song languages (the speech
+  model for the lyrics check is optional). It shows sizes and what is on the device, and
+  downloads the rest with progress.
+- **Offline.** The header says so; LRCLIB search is disabled with a note; adding a song whose
+  separation model is missing explains why instead of starting. A stage whose model is missing
+  stops before doing any work, with the reason.
+
+Models are not downloaded on first visit: 300–500 MB is the user's choice, and it happens
+anyway at the first song.
+
+## D40. Accessibility check with axe-core
+
+`scripts/a11y.mjs` runs axe-core on every screen, in light and dark mode and in both interface
+languages, and checks the keyboard path: a skip link, focus moving to the new screen, a visible
+focus outline, and the player by keyboard alone. axe-core (MPL-2.0) is an exact-pinned
+devDependency, used only by this script and never shipped. The check needs no downloads: it uses
+lyrics-only mode with blocked model requests, and timing from the fixture's LRC.

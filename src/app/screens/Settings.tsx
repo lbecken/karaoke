@@ -5,6 +5,7 @@ import { clearModelCache } from '../../lib/model-cache';
 import { useApp } from '../context';
 import { CheckSettings } from '../components/CheckSettings';
 import { OffsetControl } from '../components/OffsetControl';
+import { OfflineCard } from '../components/OfflineCard';
 import { LANGS, type Key, type Lang } from '../i18n';
 import { LANGUAGES, SONG_LANGUAGES } from '../../languages';
 
@@ -78,6 +79,8 @@ export function Settings() {
           <dd>{yes(env.crossOriginIsolated)}</dd>
         </dl>
       </div>
+
+      <OfflineCard />
 
       <div className="card">
         <h2>{t('settings.storage')}</h2>

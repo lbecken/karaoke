@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { songFile } from '../../core/library';
+import { OFFLINE_DOWNLOAD_NEEDED } from '../../core/processor';
 import { isPlayable } from '../../core/song';
 import { cleanLyrics } from '../../lyrics/clean';
 import type { TimingDoc } from '../../lyrics/timing';
 import type { StemPlayer } from '../../player/stem-player';
+import { useLrcTiming } from '../actions';
 import { loadPlayer } from '../load-player';
 import { LyricsView, StaticLyrics } from '../components/LyricsView';
 import { OffsetControl } from '../components/OffsetControl';
@@ -167,7 +169,13 @@ export function Player({ id }: { id: string }) {
         ) : song.lyrics ? (
           <div className="lyrics-pending">
             <p className="muted small" role="status">
-              {job?.stage === 'align' ? t('player.syncing', { percent: Math.round(job.fraction * 100) }) : t('player.unsynced')}
+              {job?.stage === 'align'
+                ? t('player.syncing', { percent: Math.round(job.fraction * 100) })
+                : song.stages.align?.status === 'failed'
+                  ? song.stages.align.error === OFFLINE_DOWNLOAD_NEEDED
+                    ? t('offline.needsDownload')
+                    : t('stopped.alignFailed', { error: song.stages.align.error ?? '?' })
+                  : t('player.unsynced')}
             </p>
             <StaticLyrics lines={plainLines} language={song.lyrics.language} />
           </div>
@@ -196,6 +204,11 @@ export function Player({ id }: { id: string }) {
               <a className="button quiet small" href={href({ name: 'process', id })}>
                 {t('action.retrySync')}
               </a>
+            )}
+            {!timing && !job && song.stages.align?.status === 'failed' && song.lyrics.synced && (
+              <button type="button" className="quiet small" onClick={() => void useLrcTiming(id)}>
+                {t('action.useLrcTiming')}
+              </button>
             )}
           </p>
         )}
@@ -230,14 +243,14 @@ export function Player({ id }: { id: string }) {
           0:00 / {formatClock(song.durationS)}
         </span>
         <div className="buttons center">
-          <button type="button" onClick={() => jump(-5)} disabled={!player} aria-label={t('player.back')}>
-            −5 s
+          <button type="button" onClick={() => jump(-5)} disabled={!player} title={t('player.back')}>
+            −5 s<span className="visually-hidden">: {t('player.back')}</span>
           </button>
           <button type="button" className="primary big play" onClick={() => void toggle()} disabled={!player}>
             {playing ? t('player.pause') : t('player.play')}
           </button>
-          <button type="button" onClick={() => jump(5)} disabled={!player} aria-label={t('player.forward')}>
-            +5 s
+          <button type="button" onClick={() => jump(5)} disabled={!player} title={t('player.forward')}>
+            +5 s<span className="visually-hidden">: {t('player.forward')}</span>
           </button>
         </div>
         {song.mode === 'karaoke' && (

@@ -16,12 +16,31 @@ import { resample } from '../audio/resample';
 import { cleanLyrics } from '../lyrics/clean';
 import { mergeEditedLines } from '../lyrics/edit';
 import { timingFromAlignment, type TimingDoc } from '../lyrics/timing';
+import { isSongLanguage, LANGUAGES } from '../languages';
+import { modelById } from '../models';
+import { missingBytes } from './downloads';
 import { decodeStem, encodeStem } from './stem-codec';
 import { getSong, mutateSong, putSongFile, songFile } from './processor-io';
 import { pendingStages, songStatus, stageFailed, stageFinished, stageStarted, type Song, type StageName } from './song';
 import type { TierChoice } from './tiers';
 import { CancelledError, runStage, type StageCallbacks } from './workers';
 import type { AlignResult, SeparateResult } from '../workers/protocol';
+
+/**
+ * Stage error when the device is offline and the stage's model is not on it yet: saved as the
+ * stage's error, and shown translated (the stage never starts working).
+ */
+export const OFFLINE_DOWNLOAD_NEEDED = 'offline-download-needed';
+
+async function ensureModelReachable(modelId: string): Promise<void> {
+  if (typeof navigator === 'undefined' || navigator.onLine) return;
+  if ((await missingBytes([modelById(modelId)])) > 0) throw new Error(OFFLINE_DOWNLOAD_NEEDED);
+}
+
+/** The aligner for lyrics in this language (its pack), or the tier's default. */
+export function alignerFor(language: string, tier: TierChoice): string {
+  return isSongLanguage(language) ? LANGUAGES[language].aligner : tier.aligner;
+}
 
 export type JobPhase = 'prepare' | 'download' | 'load' | 'run' | 'encode' | 'save';
 
@@ -134,6 +153,7 @@ class Processor {
     if (!modelId) return Promise.reject(new Error('This device tier has no separation model'));
     const t0 = performance.now();
     return this.stage(song, 'separate', { modelId, backend: tier.backend }, async () => {
+      await ensureModelReachable(modelId);
       const original = await songFile(song.id, 'original');
       if (!original) throw new Error('The original file is missing from storage');
       const pcm = await decodeFile(original, 44100);
@@ -187,7 +207,9 @@ class Processor {
   private align(song: Song, tier: TierChoice, signal: AbortSignal, onLog?: (text: string) => void): Promise<void> {
     const lyrics = song.lyrics!;
     const t0 = performance.now();
-    return this.stage(song, 'align', { modelId: tier.aligner, backend: tier.backend }, async () => {
+    const modelId = alignerFor(lyrics.language, tier);
+    return this.stage(song, 'align', { modelId, backend: tier.backend }, async () => {
+      await ensureModelReachable(modelId);
       const { lines } = cleanLyrics(lyrics.text);
       if (lines.length === 0) throw new Error('The lyrics have no lines to sing');
       const audio = await this.alignerAudio(song);
@@ -195,7 +217,7 @@ class Processor {
       const { result } = await runStage<AlignResult>(
         {
           type: 'align',
-          modelId: tier.aligner,
+          modelId,
           backend: tier.backend,
           threads: 0,
           optLevel: 'auto',
@@ -213,7 +235,7 @@ class Processor {
       // Lines the user timed by hand keep their timing if their text did not change.
       const previousBlob = await songFile(song.id, 'timing-previous');
       const previous = previousBlob ? (JSON.parse(await previousBlob.text()) as TimingDoc) : undefined;
-      const doc = mergeEditedLines(timingFromAlignment(lines, result.words, lyrics.language, tier.aligner), previous);
+      const doc = mergeEditedLines(timingFromAlignment(lines, result.words, lyrics.language, modelId), previous);
       const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
       await putSongFile(song.id, 'timing', blob);
       const ms = performance.now() - t0;

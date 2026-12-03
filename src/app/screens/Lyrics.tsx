@@ -5,6 +5,7 @@ import { LrclibRateLimitError, lrclibSearchPageUrl, lyricsOf, rankResults, searc
 import { isPlayable } from '../../core/song';
 import { saveLyrics } from '../actions';
 import { useApp } from '../context';
+import { useOnline } from '../offline';
 import { useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href, navigate } from '../router';
@@ -12,6 +13,7 @@ import { DraftFromAudio } from '../components/CheckParts';
 
 export function Lyrics({ id }: { id: string }) {
   const { t, lang, tier, songLanguages } = useApp();
+  const online = useOnline();
   const { song } = useSong(id);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LrclibTrack[]>();
@@ -111,7 +113,7 @@ export function Lyrics({ id }: { id: string }) {
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <div className="buttons">
-          <button type="submit" className="primary" disabled={searching || !query.trim()}>
+          <button type="submit" className="primary" disabled={searching || !query.trim() || !online}>
             {t('lyrics.search')}
           </button>
           <a className="button" href={lrclibSearchPageUrl(query)} target="_blank" rel="noopener noreferrer">
@@ -121,7 +123,7 @@ export function Lyrics({ id }: { id: string }) {
             {t('lyrics.searchWeb')}
           </a>
         </div>
-        <p className="muted small">{t('lyrics.searchPrivacy')}</p>
+        <p className="muted small">{online ? t('lyrics.searchPrivacy') : t('offline.search')}</p>
         {results && results.length > 0 && <p className="small">{t('lyrics.translationHint')}</p>}
         {status && (
           <p role="status" aria-live="polite">

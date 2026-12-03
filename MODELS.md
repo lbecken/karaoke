@@ -53,6 +53,22 @@ MMS: Pratap et al., *Scaling Speech Technology to 1,000+ Languages*, Meta AI, 20
 export derives from MahmoudAshraf's Hugging Face conversion of torchaudio's `MMS_FA` weights.
 Romanisation follows uroman's behaviour for Latin script (uroman: Ulf Hermjakob, USC ISI).
 
+The app uses `mms-fa-q4` for every song language: each language pack names its aligner
+(`src/languages/<code>/index.ts`, DECISIONS.md D38), so a language can switch to another model,
+such as the commercially usable candidates below.
+
+## Which models a device downloads
+
+| Device tier | Separation | Alignment | Total |
+|---|---|---|---|
+| `high` (WebGPU with `shader-f16`) | `demucs-chain-fp16`, 126 MB | `mms-fa-q4`, 241 MB | 367 MB |
+| `standard` (WebGPU) and `cpu` (desktop WASM) | `demucs-fp32`, 181 MB | `mms-fa-q4`, 241 MB | 422 MB |
+| `lyrics-only` | none | `mms-fa-q4`, 241 MB | 241 MB |
+
+They download the first time a stage needs them, or ahead from Settings → Use offline (D39). The
+speech model for the optional lyrics check comes on top, only when the check is used or
+downloaded ahead.
+
 ## Candidates not yet in the manifest
 
 | Model | Licence | Why it is interesting |

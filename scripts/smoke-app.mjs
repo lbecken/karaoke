@@ -180,7 +180,7 @@ try {
   await page.waitForTimeout(250);
   check(/sing together/i.test(await page.textContent('.lyrics-view .current')), 'offset reset restores the timing (line 2 at 7.4 s)');
   const before = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
-  await page.click('button[aria-label="Forward 5 seconds"]');
+  await page.click('button[title="Forward 5 seconds"]');
   const jumped = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
   check(jumped >= before + 4, `+5 s jumps forward (${before} → ${jumped})`);
   await page.evaluate(() => document.activeElement?.blur());
