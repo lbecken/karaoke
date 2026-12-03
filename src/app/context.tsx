@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { EnvInfo } from '../metrics/env';
 import { chooseTier, type TierChoice, type TierSetting } from '../core/tiers';
+import { isSongLanguage, SONG_LANGUAGES, type SongLanguage } from '../languages';
 import { detectLang, formatBytes, translate, type Key, type Lang } from './i18n';
 
 export interface Settings {
@@ -10,6 +11,8 @@ export interface Settings {
   transcriber?: string;
   /** Lyrics timing offset in ms (Bluetooth speaker delay); positive = lyrics later. */
   offsetMs?: number;
+  /** Languages the user sings in (detection, lyrics menu, offline downloads). Unset = all. */
+  songLanguages?: SongLanguage[];
 }
 
 const SETTINGS_KEY = 'canta-settings';
@@ -30,6 +33,8 @@ interface AppContextValue {
   t: (key: Key, vars?: Record<string, string | number>) => string;
   bytes: (n: number) => string;
   tier: TierChoice;
+  /** The user's song languages, never empty. */
+  songLanguages: SongLanguage[];
 }
 
 const Ctx = createContext<AppContextValue | null>(null);
@@ -57,6 +62,7 @@ export function AppProvider({ env, children }: { env: EnvInfo; children: ReactNo
       t: (key, vars) => translate(lang, key, vars),
       bytes: (n) => formatBytes(n, lang),
       tier: chooseTier(env, settings.tier),
+      songLanguages: settings.songLanguages?.filter(isSongLanguage).length ? settings.songLanguages.filter(isSongLanguage) : SONG_LANGUAGES,
     }),
     [env, settings, updateSettings, lang],
   );

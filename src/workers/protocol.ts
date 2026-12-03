@@ -56,7 +56,8 @@ export interface TranscribeRequest {
   type: 'transcribe';
   modelId: string;
   backend: Backend;
-  language: 'en' | 'pt';
+  /** Whisper language code (from the song language's pack, e.g. 'en', 'pt'). */
+  language: string;
   /** Mono 16 kHz vocal stem. */
   audio: Float32Array;
 }

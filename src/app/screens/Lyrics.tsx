@@ -11,14 +11,15 @@ import { href, navigate } from '../router';
 import { DraftFromAudio } from '../components/CheckParts';
 
 export function Lyrics({ id }: { id: string }) {
-  const { t, lang, tier } = useApp();
+  const { t, lang, tier, songLanguages } = useApp();
   const { song } = useSong(id);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LrclibTrack[]>();
   const [status, setStatus] = useState<string>();
   const [searching, setSearching] = useState(false);
   const [text, setText] = useState('');
-  const [language, setLanguage] = useState<SongLanguage>(lang === 'pt-BR' ? 'pt-BR' : 'en');
+  const preferred: SongLanguage = songLanguages.includes(lang as SongLanguage) ? (lang as SongLanguage) : songLanguages[0];
+  const [language, setLanguage] = useState<SongLanguage>(preferred);
   const [languageChosen, setLanguageChosen] = useState(false);
   const [chosen, setChosen] = useState<LrclibTrack>();
   const [saving, setSaving] = useState(false);
@@ -41,7 +42,7 @@ export function Lyrics({ id }: { id: string }) {
 
   const changeText = (value: string) => {
     setText(value);
-    if (!languageChosen) setLanguage(detectSongLanguage(value, lang === 'pt-BR' ? 'pt-BR' : 'en'));
+    if (!languageChosen) setLanguage(detectSongLanguage(value, preferred, songLanguages));
   };
 
   const search = async () => {
@@ -175,7 +176,7 @@ export function Lyrics({ id }: { id: string }) {
               setLanguageChosen(true);
             }}
           >
-            {SONG_LANGUAGES.map((code) => (
+            {SONG_LANGUAGES.filter((code) => songLanguages.includes(code) || code === language).map((code) => (
               <option key={code} value={code}>
                 {LANGUAGES[code].name}
               </option>

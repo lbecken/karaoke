@@ -7,52 +7,16 @@
  * 3. Each part is romanised like the aligner's input (`romanize`: accents dropped, lowercase).
  * 4. Apostrophes are removed: "don't"/"dont" and "'cause"/"cause" sound the same when sung.
  * 5. Letters held for three or more ("sooo", "ooooh") collapse to two.
- * 6. Spoken-form equivalents map to one canonical spelling (table below).
+ * 6. Spoken-form equivalents map to one canonical spelling (the language pack's
+ *    `check.equivalents`: kept short and conservative, since an entry hides a disagreement
+ *    forever).
  *
  * A token can therefore become several comparison keys ("1999", "gonna") or none ("—").
  */
 
 import { romanize } from '../align/text';
-import type { SongLanguage } from '../languages';
+import { LANGUAGES, type SongLanguage } from '../languages';
 import { expandNumbers } from '../lyrics/numbers';
-
-/**
- * Spoken-form equivalents, keyed by the normalised spelling (steps 1-5). Kept short and
- * conservative: an entry here hides a disagreement forever, so only forms that are sung
- * interchangeably belong in it. The mapping is applied to both sides, so a word that also has
- * another meaning ("cause" the noun, "till" the verb) only ever equals its own variants.
- */
-const EQUIVALENTS: Record<SongLanguage, Record<string, string[]>> = {
-  en: {
-    gonna: ['going', 'to'],
-    wanna: ['want', 'to'],
-    gotta: ['got', 'to'],
-    cause: ['because'],
-    cuz: ['because'],
-    coz: ['because'],
-    cos: ['because'],
-    til: ['until'],
-    till: ['until'],
-    yea: ['yeah'],
-    yeh: ['yeah'],
-    ya: ['yeah'], // also "you" in "see ya"; the brief asked for it, revisit with data
-    ok: ['okay'],
-    em: ['them'],
-  },
-  'pt-BR': {
-    pra: ['para'],
-    pras: ['para', 'as'],
-    pro: ['para', 'o'],
-    pros: ['para', 'os'],
-    ta: ['esta'], // tá
-    tava: ['estava'],
-    to: ['estou'], // tô
-    ne: ['nao', 'e'], // né
-    ce: ['voce'], // cê
-    ces: ['voces'],
-    vamo: ['vamos'],
-  },
-};
 
 /**
  * Sung "-in'" for "-ing" (English): "runnin'" and "running" compare equal. Applied to every word
@@ -60,7 +24,7 @@ const EQUIVALENTS: Record<SongLanguage, Record<string, string[]>> = {
  * still only equals itself. Short words are left alone ("thin" must not equal "thing").
  */
 function droppedG(word: string, lang: SongLanguage): string {
-  return lang === 'en' && word.length >= 5 && word.endsWith('in') ? `${word}g` : word;
+  return LANGUAGES[lang].check.droppedG && word.length >= 5 && word.endsWith('in') ? `${word}g` : word;
 }
 
 /** Comparison keys for one lyric token or one transcribed word. */
@@ -69,7 +33,7 @@ export function wordKeys(text: string, lang: SongLanguage): string[] {
   for (const part of expandNumbers(text, lang).split(/[\s\-‐‑‒–—―/]+/)) {
     const base = romanize(part).replace(/'/g, '').replace(/(.)\1\1+/g, '$1$1');
     if (!base) continue;
-    const equivalent = EQUIVALENTS[lang][base];
+    const equivalent = LANGUAGES[lang].check.equivalents[base];
     if (equivalent) keys.push(...equivalent);
     else keys.push(droppedG(base, lang));
   }
@@ -77,18 +41,17 @@ export function wordKeys(text: string, lang: SongLanguage): string[] {
 }
 
 /**
- * Vocables: sung sounds that are not words. Backing vocals and ad-libs made of these are the main
+ * Vocables (the language pack's `check.vocables`): sung sounds that are not words. Backing vocals and ad-libs made of these are the main
  * source of harmless disagreement, so conflicts made only of them are minor. Matched after
  * normalisation (so "Ooooh!" is "ooh"). Portuguese leaves out sounds that are also common words
  * after accents are dropped ("na", "la"/"lá", "ai"/"aí", "o"/"ô", "e"/"é").
  */
-const VOCABLES: Record<SongLanguage, Set<string>> = {
-  en: new Set(['oh', 'ooh', 'oo', 'ah', 'aah', 'aa', 'la', 'na', 'da', 'doo', 'do', 'di', 'ba', 'yeah', 'hey', 'uh', 'uhh', 'huh', 'mm', 'hmm', 'hm', 'whoa', 'woah', 'wo', 'woo', 'whoo', 'yo', 'ay', 'ayy', 'eh', 'ey', 'ha', 'hah', 'ohh', 'ahh', 'sha', 'shoo', 'ooo']),
-  'pt-BR': new Set(['oh', 'ohh', 'ooh', 'oo', 'ah', 'ahh', 'aah', 'uh', 'uhh', 'uhu', 'uou', 'uau', 'ie', 'iee', 'ieie', 'hey', 'ei', 'mm', 'hm', 'hmm', 'hum', 'oba', 'ui', 'eh', 'lalala', 'nanana']),
-};
+const vocables = new Map<SongLanguage, Set<string>>();
 
 export function isVocable(key: string, lang: SongLanguage): boolean {
-  return VOCABLES[lang].has(key);
+  let set = vocables.get(lang);
+  if (!set) vocables.set(lang, (set = new Set(LANGUAGES[lang].check.vocables)));
+  return set.has(key);
 }
 
 /** Levenshtein distance divided by the longer length: 0 = same, 1 = nothing in common. */

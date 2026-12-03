@@ -185,3 +185,7 @@ mark.unsure { background: transparent; color: inherit; text-decoration: underlin
 .tap-line { font-size: clamp(1.3rem, 4.5vw, 2.2rem); font-weight: 800; margin: 0.5rem 0; }
 .tap-button { min-width: 10rem; min-height: 4rem; font-size: 1.4rem; }
 @media (max-width: 30rem) { .edit-lines li { grid-template-columns: auto 1fr auto; } .edit-time { grid-column: 2; grid-row: 2; } }
+fieldset.card { min-width: 0; }
+fieldset.card legend { font-weight: 700; padding: 0 0.25rem; }
+label.check { display: flex; align-items: center; gap: 0.5rem; min-height: var(--tap); }
+label.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }

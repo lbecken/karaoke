@@ -7,7 +7,7 @@
  * pendingConflicts → rank + summarizeCheck.
  */
 
-import type { SongLanguage } from '../languages';
+import { LANGUAGES, type SongLanguage } from '../languages';
 import type { TimingDoc } from '../lyrics/timing';
 import type { Backend } from '../models';
 import type { TranscribeResult, TranscribedWord } from '../workers/protocol';
@@ -17,7 +17,8 @@ import { derep } from './derep';
 import { diffWords, lyricTokens } from './diff';
 import { pendingConflicts, type SettledRef } from './resolutions';
 
-export type WhisperLanguage = 'en' | 'pt';
+/** Whisper language code, from the song language's pack ('pt-BR' → 'pt'). */
+export type WhisperLanguage = string;
 
 export interface Transcript {
   version: 1;
@@ -41,7 +42,7 @@ export interface Transcript {
 
 /** Song language → Whisper's language code ('pt-BR' → 'pt'). */
 export function whisperLanguage(language: SongLanguage): WhisperLanguage {
-  return language === 'pt-BR' ? 'pt' : 'en';
+  return LANGUAGES[language].whisper;
 }
 
 /** The record stored for a finished transcription: loop-filtered words plus where they came from. */

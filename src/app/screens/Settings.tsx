@@ -6,11 +6,12 @@ import { useApp } from '../context';
 import { CheckSettings } from '../components/CheckSettings';
 import { OffsetControl } from '../components/OffsetControl';
 import { LANGS, type Key, type Lang } from '../i18n';
+import { LANGUAGES, SONG_LANGUAGES } from '../../languages';
 
 const LANG_NAMES: Record<Lang, string> = { en: 'English', 'pt-BR': 'Português (Brasil)' };
 
 export function Settings() {
-  const { t, bytes, env, settings, updateSettings } = useApp();
+  const { t, bytes, env, settings, updateSettings, songLanguages } = useApp();
   const [storage, setStorage] = useState<{ usage?: number; quota?: number; persisted?: boolean }>({});
   const [message, setMessage] = useState<string>();
   useEffect(() => void storageUse().then(setStorage), []);
@@ -34,6 +35,22 @@ export function Settings() {
           </select>
         </label>
       </div>
+
+      <fieldset className="card">
+        <legend>{t('settings.songLanguages')}</legend>
+        {SONG_LANGUAGES.map((code) => (
+          <label key={code} className="check" lang={code}>
+            <input
+              type="checkbox"
+              checked={songLanguages.includes(code)}
+              disabled={songLanguages.length === 1 && songLanguages.includes(code)}
+              onChange={(e) => updateSettings({ songLanguages: e.target.checked ? [...songLanguages, code] : songLanguages.filter((c) => c !== code) })}
+            />{' '}
+            {LANGUAGES[code].name}
+          </label>
+        ))}
+        <p className="muted small">{t('settings.songLanguagesHelp')}</p>
+      </fieldset>
 
       <div className="card">
         <label className="field">

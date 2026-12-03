@@ -27,7 +27,7 @@ type Mode = { kind: 'idle' } | { kind: 'snippet'; line: number; until: number } 
  * Edits are kept as a draft with undo until Save. Also imports and exports enhanced .lrc files.
  */
 export function Edit({ id }: { id: string }) {
-  const { t, settings, tier } = useApp();
+  const { t, settings, tier, songLanguages } = useApp();
   const { song, reload } = useSong(id);
   const [saved, setSaved] = useState<TimingDoc | null>();
   const [draft, setDraft] = useState<TimingDoc>();
@@ -186,7 +186,7 @@ export function Edit({ id }: { id: string }) {
     const parsed = parseLrc(text);
     const { lines, synced } = cleanLyrics(text);
     if (lines.length === 0) return setMessage(t('edit.importEmpty'));
-    const language = detectSongLanguage(lines.map((l) => l.text).join('\n'), song.lyrics?.language ?? 'en');
+    const language = detectSongLanguage(lines.map((l) => l.text).join('\n'), song.lyrics?.language ?? songLanguages[0], songLanguages);
     const lyrics = { text, source: 'manual' as const, language, synced, updatedAt: Date.now() };
     const fileTiming = timingFromLrcWords(parsed.lines, language, song.durationS);
     stop();
