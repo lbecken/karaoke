@@ -1,8 +1,8 @@
 # Canta
 
 Canta is an open-source karaoke web app that runs entirely in your browser. You pick a song file
-from your own device. Canta removes the lead vocal, finds or transcribes the lyrics, works out when
-each word is sung, and plays the instrumental with the lyrics in sync.
+from your own device. Canta removes the lead vocal, takes the lyrics from a lookup or from you, works
+out when each word is sung, and plays the instrumental with the lyrics in sync.
 
 **Your audio never leaves your device.** There is no backend and no analytics. The only network
 requests are model downloads from Hugging Face and, when you search for lyrics, a request to

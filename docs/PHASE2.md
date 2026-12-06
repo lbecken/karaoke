@@ -3,8 +3,9 @@
 ## Goal
 
 Give every song its lyrics, timed against the user's own recording, and show them in the player
-with the words lighting up as they are sung. Version 1 has no transcription (DECISIONS.md D15),
-so lyrics come from LRCLIB or the user.
+with the words lighting up as they are sung. This phase has no transcription (DECISIONS.md D15),
+so lyrics come from LRCLIB or the user. The optional lyrics check was added later
+([LYRICS-CHECK.md](LYRICS-CHECK.md), DECISIONS.md D26 and D27).
 
 ## Acceptance criteria
 
