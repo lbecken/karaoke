@@ -249,10 +249,10 @@ contiguous non-matching alignment chunk, so a long garbled stretch counts once):
 
 | category | count (of 40) | examples |
 |---|---|---|
-| real mis-hearing (wrong word or words, dropped fast word) | 27 | "fight" -> "final", "slope" -> "slow", "peace signs up" -> "peace out stop", "paddle on" -> "that long", "peso" -> "place so" |
+| real mis-hearing (wrong word or words, dropped fast word) | 27 | one word heard as a similar-sounding word; a word heard as two; two- and three-word phrases misheard (examples removed: lyrics are not committed) |
 | normalisation / reference convention | 6 | "ahold" vs "a hold" (x2), "could've" vs "could have", "em" vs "them", "tryna" vs "trying to", "want a" vs "wanna" |
 | backing vocal / ad-lib / vocalisation | 3 | "yeah yeah" dropped, "ha ha ha" inserted after the line |
-| repeated line or phrase dropped | 3 | "get what you need get what you need" -> once; "meant to be meant to be" -> once |
+| repeated line or phrase dropped | 3 | a phrase sung twice in a row transcribed once (examples removed) |
 | hallucination (text not sung) | 1 | a repeated chorus replaced by "...thanks to everyone" |
 
 Reading: after loops are filtered, **about two thirds of the remaining errors are genuine acoustic mis-recognitions**,

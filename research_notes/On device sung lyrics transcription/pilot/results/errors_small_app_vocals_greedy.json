@@ -2,1567 +2,871 @@
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "woo",
-  "ref_ctx": " [[]] lay awake at night wondering how",
-  "hyp_ctx": " [[woo]] they awake at night wondering how"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "lay",
-  "hyp": "they",
-  "ref_ctx": " [[lay]] awake at night wondering how could",
-  "hyp_ctx": "woo [[they]] awake at night wondering how could"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "it get",
-  "hyp": "a kid",
-  "ref_ctx": "night wondering how could i let [[it get]] this way through all the pain",
-  "hyp_ctx": "night wondering how could i let [[a kid]] this way through all the pain"
+  "n_words": 2
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "all",
-  "hyp": "off",
-  "ref_ctx": "through all the pain i took [[all]] the blame while you cursed my",
-  "hyp_ctx": "through all the pain i took [[off]] the blame while you cursed my"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "stayed",
-  "hyp": "stay",
-  "ref_ctx": "i thought we could get better [[stayed]] committed like a soldier believed we're",
-  "hyp_ctx": "i thought we could get better [[stay]] committed like a soldier believe we're"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "believed",
-  "hyp": "believe",
-  "ref_ctx": "better stayed committed like a soldier [[believed]] we're okay now i know that",
-  "hyp_ctx": "better stay committed like a soldier [[believe]] we're okay now i know that"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "heart",
-  "ref_ctx": "one to give me the same [[]] heartbroken now how you let me",
-  "hyp_ctx": "one to give me the same [[heart]] broken now how you let me"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "heartbroken",
-  "hyp": "broken",
-  "ref_ctx": "one to give me the same [[heartbroken]] now how you let me down",
-  "hyp_ctx": "to give me the same heart [[broken]] now how you let me down"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "out",
-  "hyp": "up",
-  "ref_ctx": "still do love you now you're [[out]] all night telling your lies about",
-  "hyp_ctx": "still do love you now you're [[up]] all night telling your lies about"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "ways",
-  "hyp": "way",
-  "ref_ctx": "just a liar stuck in your [[ways]] so now i choose to walk",
-  "hyp_ctx": "just a liar stuck in your [[way]] so now i choose to walk"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "waits",
-  "ref_ctx": "choose to walk away forever time [[]] wasted gave all of my soul",
-  "hyp_ctx": "choose to walk away forever time [[waits]] to give all of my soul"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "wasted gave",
-  "hyp": "to give",
-  "ref_ctx": "choose to walk away forever time [[wasted gave]] all of my soul and my",
-  "hyp_ctx": "to walk away forever time waits [[to give]] all of my soul and my"
+  "n_words": 2
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "heart",
-  "ref_ctx": "one to give me the same [[]] heartbroken now how you let me",
-  "hyp_ctx": "one to give me the same [[heart]] broken now how you let me"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "heartbroken",
-  "hyp": "broken",
-  "ref_ctx": "one to give me the same [[heartbroken]] now how you let me down",
-  "hyp_ctx": "to give me the same heart [[broken]] now how you let me down"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "i",
-  "ref_ctx": "somehow deep down i still do [[]] love you how could you just",
-  "hyp_ctx": "somehow deep down i still do [[i]] love you how could you just"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "delete",
-  "n_words": 1,
-  "ref": "babe",
-  "hyp": "",
-  "ref_ctx": "you just throw it all away [[babe]] how could you throw it all",
-  "hyp_ctx": "you just throw it all away [[]] how could you back all the"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 4,
-  "ref": "throw it all away",
-  "hyp": "back all the way",
-  "ref_ctx": "all away babe how could you [[throw it all away]] i stayed with you through all",
-  "hyp_ctx": "it all away how could you [[back all the way]] i stayed with you through all"
+  "n_words": 4
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "oh through all",
-  "hyp": "no just woke",
-  "ref_ctx": "through all the lies and pain [[oh through all]] the lies and pain oh tears",
-  "hyp_ctx": "through all the lies and pain [[no just woke]] down my eyes as i now"
+  "n_words": 3
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "delete",
-  "n_words": 7,
-  "ref": "the lies and pain oh tears roll",
-  "hyp": "",
-  "ref_ctx": "lies and pain oh through all [[the lies and pain oh tears roll]] down my eyes down my eyes",
-  "hyp_ctx": "lies and pain no just woke [[]] down my eyes as i now"
+  "n_words": 7
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "delete",
-  "n_words": 3,
-  "ref": "down my eyes",
-  "hyp": "",
-  "ref_ctx": "oh tears roll down my eyes [[down my eyes]] as i now realize your love",
-  "hyp_ctx": "no just woke down my eyes [[]] as i now realize your love"
+  "n_words": 3
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "wasted gave all",
-  "hyp": "breaks to evolve",
-  "ref_ctx": "never truly mine at all time [[wasted gave all]] of my soul and my heart",
-  "hyp_ctx": "never truly mine at all time [[breaks to evolve]] my soul and my heart to"
+  "n_words": 3
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "delete",
-  "n_words": 1,
-  "ref": "of",
-  "hyp": "",
-  "ref_ctx": "at all time wasted gave all [[of]] my soul and my heart to",
-  "hyp_ctx": "at all time breaks to evolve [[]] my soul and my heart to"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "finally",
-  "hyp": "honestly",
-  "ref_ctx": "fool to believe that you would [[finally]] be the one to give me",
-  "hyp_ctx": "fool to believe that you would [[honestly]] be the one to in me"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "give",
-  "hyp": "in",
-  "ref_ctx": "would finally be the one to [[give]] me the same heartbroken now heartbroken",
-  "hyp_ctx": "would honestly be the one to [[in]] me to say heart broken now"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "to",
-  "ref_ctx": "be the one to give me [[]] the same heartbroken now heartbroken now",
-  "hyp_ctx": "be the one to in me [[to]] say heart broken now heart broken"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "the same heartbroken",
-  "hyp": "say heart broken",
-  "ref_ctx": "be the one to give me [[the same heartbroken]] now heartbroken now how you let",
-  "hyp_ctx": "the one to in me to [[say heart broken]] now heart broken now let me"
+  "n_words": 3
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "heart",
-  "ref_ctx": "give me the same heartbroken now [[]] heartbroken now how you let me",
-  "hyp_ctx": "me to say heart broken now [[heart]] broken now let me down oh"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "heartbroken",
-  "hyp": "broken",
-  "ref_ctx": "give me the same heartbroken now [[heartbroken]] now how you let me down",
-  "hyp_ctx": "to say heart broken now heart [[broken]] now let me down oh but"
+  "n_words": 1
  },
  {
   "song": "HILA_-_Give_Me_the_Same",
   "type": "delete",
-  "n_words": 2,
-  "ref": "how you",
-  "hyp": "",
-  "ref_ctx": "the same heartbroken now heartbroken now [[how you]] let me down oh but somehow",
-  "hyp_ctx": "heart broken now heart broken now [[]] let me down oh but somehow"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "curve",
-  "hyp": "car",
-  "ref_ctx": "at the wheel and there's a [[curve]] in the highway yet we tear",
-  "hyp_ctx": "at the wheel and there's a [[car]] in the highway yet we're tied"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "we tear",
-  "hyp": "we're tied",
-  "ref_ctx": "a curve in the highway yet [[we tear]] through the night like a peyote",
-  "hyp_ctx": "a car in the highway yet [[we're tied]] through the night like a piad"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "insert",
-  "n_words": 2,
-  "ref": "",
-  "hyp": "piad in",
-  "ref_ctx": "tear through the night like a [[]] peyote migraine how much further is",
-  "hyp_ctx": "tied through the night like a [[piad in]] my brain how much further is"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "peyote migraine",
-  "hyp": "my brain",
-  "ref_ctx": "tear through the night like a [[peyote migraine]] how much further is it aching",
-  "hyp_ctx": "the night like a piad in [[my brain]] how much further is it aching"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "can",
-  "hyp": "can't",
-  "ref_ctx": "aching so exquisite i hope we [[can]] stop in time now you don't",
-  "hyp_ctx": "aching so exquisite i hope we [[can't]] stop it sim now you don't"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "in time",
-  "hyp": "it sim",
-  "ref_ctx": "exquisite i hope we can stop [[in time]] now you don't want to dance",
-  "hyp_ctx": "exquisite i hope we can't stop [[it sim]] now you don't want to dance"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "cause we're looking",
-  "hyp": "so look around",
-  "ref_ctx": "now you don't want to dance [[cause we're looking]] right through you oh oh oh",
-  "hyp_ctx": "now you don't want to dance [[so look around]] through you oh oh oh oh"
+  "n_words": 3
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 1,
-  "ref": "right",
-  "hyp": "",
-  "ref_ctx": "want to dance cause we're looking [[right]] through you oh oh oh oh",
-  "hyp_ctx": "want to dance so look around [[]] through you oh oh oh oh"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 1,
-  "ref": "oh",
-  "hyp": "",
-  "ref_ctx": "through you oh oh oh oh [[oh]] and the clothes that you wear",
-  "hyp_ctx": "through you oh oh oh oh [[]] and the clothes that you wear"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "we",
-  "hyp": "would",
-  "ref_ctx": "and the clothes that you wear [[we]] don't mean to stare now the",
-  "hyp_ctx": "and the clothes that you wear [[would]] don't make you stare now the"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "mean to",
-  "hyp": "make you",
-  "ref_ctx": "clothes that you wear we don't [[mean to]] stare now the sky is on",
-  "hyp_ctx": "clothes that you wear would don't [[make you]] stare now the sky is on"
+  "n_words": 2
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "oh",
-  "hyp": "hide",
-  "ref_ctx": "we're looking right through you oh [[oh]] oh oh oh and the clothes",
-  "hyp_ctx": "we're looking right through you oh [[hide]] the clothes that you wear we"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 4,
-  "ref": "oh oh oh and",
-  "hyp": "",
-  "ref_ctx": "looking right through you oh oh [[oh oh oh and]] the clothes that you wear we",
-  "hyp_ctx": "looking right through you oh hide [[]] the clothes that you wear we"
+  "n_words": 4
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "mean",
-  "hyp": "need",
-  "ref_ctx": "clothes that you wear we don't [[mean]] to stare oh oh oh oh",
-  "hyp_ctx": "clothes that you wear we don't [[need]] to stare oh let the people"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "oh",
-  "hyp": "let",
-  "ref_ctx": "we don't mean to stare oh [[oh]] oh oh oh but the people",
-  "hyp_ctx": "we don't need to stare oh [[let]] the people you know say what"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 4,
-  "ref": "oh oh oh but",
-  "hyp": "",
-  "ref_ctx": "don't mean to stare oh oh [[oh oh oh but]] the people you know they say",
-  "hyp_ctx": "don't need to stare oh let [[]] the people you know say what"
+  "n_words": 4
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 1,
-  "ref": "they",
-  "hyp": "",
-  "ref_ctx": "oh but the people you know [[they]] say what they want to oh",
-  "hyp_ctx": "oh let the people you know [[]] say what they want to oh"
+  "n_words": 1
  },
  {
   "song": "Kinematic_-_Peyote",
   "type": "delete",
-  "n_words": 4,
-  "ref": "oh oh oh oh",
-  "hyp": "",
-  "ref_ctx": "they say what they want to [[oh oh oh oh]] oh cause the truth of it",
-  "hyp_ctx": "know say what they want to [[]] oh cause the truth of it"
+  "n_words": 4
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "insert",
-  "n_words": 3,
-  "ref": "",
-  "hyp": "i'm not sure",
-  "ref_ctx": " [[]] tears are like diamonds in my",
-  "hyp_ctx": " [[i'm not sure]] if i should do this again"
+  "n_words": 3
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 22,
-  "ref": "tears are like diamonds in my eyes blind me so now you're out of sight it's enough it's too late to break",
-  "hyp": "if i should do this again i'm not sure if i should do this again i'm not sure if i should do",
-  "ref_ctx": " [[tears are like diamonds in my eyes blind me so now you're out of sight it's enough it's too late to break]] this silence in a rose coloured",
-  "hyp_ctx": "i'm not sure [[if i should do this again i'm not sure if i should do this again i'm not sure if i should do]] this again i'm not sure if"
+  "n_words": 22
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "insert",
-  "n_words": 99,
-  "ref": "",
-  "hyp": "again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this",
-  "ref_ctx": "it's too late to break this [[]] silence in a rose coloured view",
-  "hyp_ctx": "sure if i should do this [[again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this again i'm not sure if i should do this]] again in a rose colored view"
+  "n_words": 99
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "silence",
-  "hyp": "again",
-  "ref_ctx": "it's too late to break this [[silence]] in a rose coloured view of",
-  "hyp_ctx": "sure if i should do this [[again]] in a rose colored view of"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "coloured",
-  "hyp": "colored",
-  "ref_ctx": "break this silence in a rose [[coloured]] view of us i got lost",
-  "hyp_ctx": "do this again in a rose [[colored]] view of us i got lost"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "to stab",
-  "hyp": "just tap",
-  "ref_ctx": "lies would be blades and knives [[to stab]] me inside who will save you",
-  "hyp_ctx": "lies would be blades and knives [[just tap]] me inside who will save you"
+  "n_words": 2
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "delete",
-  "n_words": 1,
-  "ref": "why",
-  "hyp": "",
-  "ref_ctx": "way street that's how you live [[why]] do you always take and never",
-  "hyp_ctx": "way street that's how you live [[]] do you always think you never"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "take and",
-  "hyp": "think you",
-  "ref_ctx": "you live why do you always [[take and]] never give wide awake yeah i've",
-  "hyp_ctx": "how you live do you always [[think you]] never did bum bum bum bum"
+  "n_words": 2
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "insert",
-  "n_words": 196,
-  "ref": "",
-  "hyp": "did bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum",
-  "ref_ctx": "do you always take and never [[]] give wide awake yeah i've crossed",
-  "hyp_ctx": "do you always think you never [[did bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum]] bum bum bum bum bum bum"
+  "n_words": 196
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 27,
-  "ref": "give wide awake yeah i've crossed the line i'm coming home i'm running back to real life through the start where i could breathe in freely baby",
-  "hyp": "bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum",
-  "ref_ctx": "do you always take and never [[give wide awake yeah i've crossed the line i'm coming home i'm running back to real life through the start where i could breathe in freely baby]] can't you see we ran off",
-  "hyp_ctx": "bum bum bum bum bum bum [[bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum bum]] can't you see we run off"
+  "n_words": 27
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "ran",
-  "hyp": "run",
-  "ref_ctx": "freely baby can't you see we [[ran]] off time chasin happiness while you",
-  "hyp_ctx": "bum bum can't you see we [[run]] off time chase and happiness while"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "chase",
-  "ref_ctx": "you see we ran off time [[]] chasin happiness while you get what",
-  "hyp_ctx": "you see we run off time [[chase]] and happiness while you guess what"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "chasin",
-  "hyp": "and",
-  "ref_ctx": "you see we ran off time [[chasin]] happiness while you get what you",
-  "hyp_ctx": "see we run off time chase [[and]] happiness while you guess what you"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "get",
-  "hyp": "guess",
-  "ref_ctx": "off time chasin happiness while you [[get]] what you need get what you",
-  "hyp_ctx": "time chase and happiness while you [[guess]] what you need there's nothing left"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "delete",
-  "n_words": 4,
-  "ref": "get what you need",
-  "hyp": "",
-  "ref_ctx": "while you get what you need [[get what you need]] there's nothing left of us but",
-  "hyp_ctx": "while you guess what you need [[]] there's nothing left of us but"
+  "n_words": 4
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "a",
-  "hyp": "the",
-  "ref_ctx": "tonight you'll know how it feels [[a]] one way street that's how you",
-  "hyp_ctx": "tonight you'll know how it feels [[the]] one way street that's how you"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "and",
-  "hyp": "a",
-  "ref_ctx": "live why do you always take [[and]] never give i'll walk away to",
-  "hyp_ctx": "live why do you always take [[a]] never beep and walk away to"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "give i'll",
-  "hyp": "beep and",
-  "ref_ctx": "do you always take and never [[give i'll]] walk away to help you see",
-  "hyp_ctx": "do you always take a never [[beep and]] walk away to help you see"
+  "n_words": 2
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "love",
-  "hyp": "lovelies",
-  "ref_ctx": "away to help you see our [[love]] is rolling down so easily a",
-  "hyp_ctx": "away to help you see our [[lovelies]] rolling down so easily that one"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "delete",
-  "n_words": 1,
-  "ref": "is",
-  "hyp": "",
-  "ref_ctx": "to help you see our love [[is]] rolling down so easily a one",
-  "hyp_ctx": "to help you see our lovelies [[]] rolling down so easily that one"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "a",
-  "hyp": "that",
-  "ref_ctx": "love is rolling down so easily [[a]] one way street oh oh oh",
-  "hyp_ctx": "our lovelies rolling down so easily [[that]] one way street buh buh buh"
+  "n_words": 1
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 24,
-  "ref": "oh oh oh a one way street oh you're a one way street you never give oh you're a one way street i'll walk",
-  "hyp": "buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh",
-  "ref_ctx": "so easily a one way street [[oh oh oh a one way street oh you're a one way street you never give oh you're a one way street i'll walk]] away oh you're a one way",
-  "hyp_ctx": "so easily that one way street [[buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh buh]] a one way street you never"
+  "n_words": 24
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "delete",
-  "n_words": 3,
-  "ref": "away oh you're",
-  "hyp": "",
-  "ref_ctx": "a one way street i'll walk [[away oh you're]] a one way street so easily",
-  "hyp_ctx": "buh buh buh buh buh buh [[]] a one way street you never"
+  "n_words": 3
  },
  {
   "song": "The.madpix.project_-_One_Way_Street",
   "type": "substitute",
-  "n_words": 8,
-  "ref": "so easily oh you're a one way street",
-  "hyp": "you never give i'll walk away so easily",
-  "ref_ctx": "oh you're a one way street [[so easily oh you're a one way street]] ",
-  "hyp_ctx": "buh buh a one way street [[you never give i'll walk away so easily]] "
+  "n_words": 8
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "live",
-  "hyp": "living",
-  "ref_ctx": " [[live]] in a time of straight sin",
-  "hyp_ctx": " [[living]] a time of straights and we"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "in",
-  "hyp": "",
-  "ref_ctx": "live [[in]] a time of straight sin we",
-  "hyp_ctx": "living [[]] a time of straights and we"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "straight sin",
-  "hyp": "straights and",
-  "ref_ctx": "live in a time of [[straight sin]] we got black sheep that don't",
-  "hyp_ctx": "living a time of [[straights and]] we got black sheep that don't"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "huh",
-  "hyp": "ha",
-  "ref_ctx": "that don't fit in i'm like [[huh]] terrorists who wanna cut limbs don't",
-  "hyp_ctx": "that don't fit in i'm like [[ha]] terrorists are when i cut limbs"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "are",
-  "ref_ctx": "fit in i'm like huh terrorists [[]] who wanna cut limbs don't zoom",
-  "hyp_ctx": "fit in i'm like ha terrorists [[are]] when i cut limbs don't zoom"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "who wanna",
-  "hyp": "when i",
-  "ref_ctx": "fit in i'm like huh terrorists [[who wanna]] cut limbs don't zoom in to",
-  "hyp_ctx": "in i'm like ha terrorists are [[when i]] cut limbs don't zoom into my"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "in",
-  "hyp": "into",
-  "ref_ctx": "who wanna cut limbs don't zoom [[in]] to my true lens these loose",
-  "hyp_ctx": "when i cut limbs don't zoom [[into]] my true limbs these loose ends"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "to",
-  "hyp": "",
-  "ref_ctx": "wanna cut limbs don't zoom in [[to]] my true lens these loose ends",
-  "hyp_ctx": "i cut limbs don't zoom into [[]] my true limbs these loose ends"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "lens",
-  "hyp": "limbs",
-  "ref_ctx": "don't zoom in to my true [[lens]] these loose ends are too grim",
-  "hyp_ctx": "limbs don't zoom into my true [[limbs]] these loose ends are too grim"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "to just",
-  "hyp": "that it's",
-  "ref_ctx": "these loose ends are too grim [[to just]] comprehend i'm like huh oh lord",
-  "hyp_ctx": "these loose ends are too grim [[that it's]] comprehend of life ha oh lord"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "i'm like huh",
-  "hyp": "of life ha",
-  "ref_ctx": "are too grim to just comprehend [[i'm like huh]] oh lord it's getting worse cops",
-  "hyp_ctx": "are too grim that it's comprehend [[of life ha]] oh lord it's getting worse pop"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "cops out on",
-  "hyp": "pop side of",
-  "ref_ctx": "huh oh lord it's getting worse [[cops out on]] that gang turf rich folks don't",
-  "hyp_ctx": "ha oh lord it's getting worse [[pop side of]] that game turf rich folks don't"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "gang",
-  "hyp": "game",
-  "ref_ctx": "getting worse cops out on that [[gang]] turf rich folks don't share first",
-  "hyp_ctx": "getting worse pop side of that [[game]] turf rich folks don't share it"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "it",
-  "ref_ctx": "gang turf rich folks don't share [[]] first got planned parents don't need",
-  "hyp_ctx": "game turf rich folks don't share [[it]] first got playing parents don't need"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "planned",
-  "hyp": "playing",
-  "ref_ctx": "rich folks don't share first got [[planned]] parents don't need birth got prayers",
-  "hyp_ctx": "folks don't share it first got [[playing]] parents don't need birth got prayers"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "and don't",
-  "hyp": "in no",
-  "ref_ctx": "don't need birth got prayers out [[and don't]] see church hands up and they",
-  "hyp_ctx": "don't need birth got prayers out [[in no]] see church hands up and they"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 5,
-  "ref": "hearse i'm too hurt i'm",
-  "hyp": "kurt some to her delight",
-  "ref_ctx": "another young life in that black [[hearse i'm too hurt i'm]] like huh y'all better come my",
-  "hyp_ctx": "another young life in that black [[kurt some to her delight]] live at a time of true"
+  "n_words": 5
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 112,
-  "ref": "like huh y'all better come my way y'all better come my way okay and say y'all better come my way i'ma make a statement day by day y'all better come my way y'all better come my way okay and say y'all better come my way i'ma make a statement day by day peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah",
-  "hyp": "",
-  "ref_ctx": "black hearse i'm too hurt i'm [[like huh y'all better come my way y'all better come my way okay and say y'all better come my way i'ma make a statement day by day y'all better come my way y'all better come my way okay and say y'all better come my way i'ma make a statement day by day peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah peace signs peace signs up put em in the air then go rise up yeah]] live in a time of true",
-  "hyp_ctx": "black kurt some to her delight [[]] live at a time of true"
+  "n_words": 112
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "in",
-  "hyp": "at",
-  "ref_ctx": "then go rise up yeah live [[in]] a time of true greed we",
-  "hyp_ctx": "kurt some to her delight live [[at]] a time of true greed we"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "who",
-  "hyp": "",
-  "ref_ctx": "true greed we got kids here [[who]] can't write and read i'm like",
-  "hyp_ctx": "true greed we got kids here [[]] can't write and read i'm like"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "huh disgust",
-  "hyp": "ha discuss",
-  "ref_ctx": "can't write and read i'm like [[huh disgust]] for that mistrust say one word",
-  "hyp_ctx": "can't write and read i'm like [[ha discuss]] for that mistrust say one word"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "in",
-  "ref_ctx": "for that mistrust say one word [[]] and you're handcuffed don't call bluff",
-  "hyp_ctx": "for that mistrust say one word [[in]] your hand cup don't call bluffing"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "and you're handcuffed",
-  "hyp": "your hand cup",
-  "ref_ctx": "for that mistrust say one word [[and you're handcuffed]] don't call bluff and you'll get",
-  "hyp_ctx": "that mistrust say one word in [[your hand cup]] don't call bluffing you'll get struck"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "bluff",
-  "hyp": "bluffing",
-  "ref_ctx": "word and you're handcuffed don't call [[bluff]] and you'll get struck and you're",
-  "hyp_ctx": "in your hand cup don't call [[bluffing]] you'll get struck and you ain't"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "and",
-  "hyp": "",
-  "ref_ctx": "and you're handcuffed don't call bluff [[and]] you'll get struck and you're in",
-  "hyp_ctx": "your hand cup don't call bluffing [[]] you'll get struck and you ain't"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 4,
-  "ref": "you're in court like",
-  "hyp": "you ain't cool life",
-  "ref_ctx": "bluff and you'll get struck and [[you're in court like]] huh live life with no limits",
-  "hyp_ctx": "call bluffing you'll get struck and [[you ain't cool life]] live life in no limits my"
+  "n_words": 4
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "huh",
-  "hyp": "",
-  "ref_ctx": "struck and you're in court like [[huh]] live life with no limits my",
-  "hyp_ctx": "struck and you ain't cool life [[]] live life in no limits my"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "with",
-  "hyp": "in",
-  "ref_ctx": "in court like huh live life [[with]] no limits my way no gimmicks",
-  "hyp_ctx": "you ain't cool life live life [[in]] no limits my way no gimmicks"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "just own",
-  "hyp": "this oneness",
-  "ref_ctx": "i'm that superstar no blemish i [[just own]] this no tenant you that background",
-  "hyp_ctx": "i'm that superstar no blemish i [[this oneness]] no tenant you that that no"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "this",
-  "hyp": "",
-  "ref_ctx": "superstar no blemish i just own [[this]] no tenant you that background no",
-  "hyp_ctx": "superstar no blemish i this oneness [[]] no tenant you that that no"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "background",
-  "hyp": "that",
-  "ref_ctx": "own this no tenant you that [[background]] no sentence i'm the statement good",
-  "hyp_ctx": "this oneness no tenant you that [[that]] no sitting some to sleep me"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "sitting",
-  "ref_ctx": "no tenant you that background no [[]] sentence i'm the statement good riddance",
-  "hyp_ctx": "no tenant you that that no [[sitting]] some to sleep me good y'all"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 4,
-  "ref": "sentence i'm the statement",
-  "hyp": "some to sleep me",
-  "ref_ctx": "no tenant you that background no [[sentence i'm the statement]] good riddance y'all better come my",
-  "hyp_ctx": "tenant you that that no sitting [[some to sleep me]] good y'all better come my way"
+  "n_words": 4
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "riddance",
-  "hyp": "",
-  "ref_ctx": "no sentence i'm the statement good [[riddance]] y'all better come my way y'all",
-  "hyp_ctx": "sitting some to sleep me good [[]] y'all better come my way y'all"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "open",
-  "ref_ctx": "way y'all better come my way [[]] okay and say y'all better come",
-  "hyp_ctx": "way y'all better come my way [[open]] it and say y'all better come"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "okay",
-  "hyp": "it",
-  "ref_ctx": "way y'all better come my way [[okay]] and say y'all better come my",
-  "hyp_ctx": "y'all better come my way open [[it]] and say y'all better come my"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "open",
-  "ref_ctx": "way y'all better come my way [[]] okay and say y'all better come",
-  "hyp_ctx": "way y'all better come my way [[open]] it and say y'all better come"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "okay",
-  "hyp": "it",
-  "ref_ctx": "way y'all better come my way [[okay]] and say y'all better come my",
-  "hyp_ctx": "y'all better come my way open [[it]] and say y'all better come my"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "signs",
-  "hyp": "out",
-  "ref_ctx": "a statement day by day peace [[signs]] peace signs up put em in",
-  "hyp_ctx": "a statement day by day peace [[out]] peace out stop put em in"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "signs up",
-  "hyp": "out stop",
-  "ref_ctx": "day by day peace signs peace [[signs up]] put em in the air then",
-  "hyp_ctx": "day by day peace out peace [[out stop]] put em in there and then"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "the air",
-  "hyp": "there and",
-  "ref_ctx": "peace signs up put em in [[the air]] then go rise up yeah peace",
-  "hyp_ctx": "peace out stop put em in [[there and]] then go rise up you know"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "yeah peace",
-  "hyp": "you know",
-  "ref_ctx": "the air then go rise up [[yeah peace]] signs peace signs up put em",
-  "hyp_ctx": "there and then go rise up [[you know]] peace out peace out stop put"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "signs",
-  "hyp": "",
-  "ref_ctx": "then go rise up yeah peace [[signs]] peace signs up put em in",
-  "hyp_ctx": "then go rise up you know [[]] peace out peace out stop put"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "signs",
-  "hyp": "out",
-  "ref_ctx": "rise up yeah peace signs peace [[signs]] up put em in the air",
-  "hyp_ctx": "go rise up you know peace [[out]] peace out stop put them in"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 11,
-  "ref": "up put em in the air then go rise up yeah",
-  "hyp": "",
-  "ref_ctx": "up yeah peace signs peace signs [[up put em in the air then go rise up yeah]] peace signs peace signs up put",
-  "hyp_ctx": "rise up you know peace out [[]] peace out stop put them in"
+  "n_words": 11
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "signs peace",
-  "hyp": "out stop",
-  "ref_ctx": "then go rise up yeah peace [[signs peace]] signs up put em in the",
-  "hyp_ctx": "up you know peace out peace [[out stop]] put them in a airbag gon"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 2,
-  "ref": "signs up",
-  "hyp": "",
-  "ref_ctx": "rise up yeah peace signs peace [[signs up]] put em in the air then",
-  "hyp_ctx": "know peace out peace out stop [[]] put them in a airbag gon"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "em",
-  "hyp": "them",
-  "ref_ctx": "peace signs peace signs up put [[em]] in the air then go rise",
-  "hyp_ctx": "peace out peace out stop put [[them]] in a airbag gon rise up"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "the air then",
-  "hyp": "a airbag gon",
-  "ref_ctx": "peace signs up put em in [[the air then]] go rise up yeah peace signs",
-  "hyp_ctx": "peace out stop put them in [[a airbag gon]] rise up stand up rise up"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "go",
-  "hyp": "",
-  "ref_ctx": "put em in the air then [[go]] rise up yeah peace signs peace",
-  "hyp_ctx": "put them in a airbag gon [[]] rise up stand up rise up"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 16,
-  "ref": "yeah peace signs peace signs up put em in the air then go rise up yeah",
-  "hyp": "",
-  "ref_ctx": "the air then go rise up [[yeah peace signs peace signs up put em in the air then go rise up yeah]] stand up rise up peace signs",
-  "hyp_ctx": "in a airbag gon rise up [[]] stand up rise up peace signs"
+  "n_words": 16
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "up",
-  "hyp": "love",
-  "ref_ctx": "stand up rise up peace signs [[up]] now wassup let's go stand up",
-  "hyp_ctx": "stand up rise up peace signs [[love]] now what's up rise up peace"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "wassup",
-  "hyp": "what's",
-  "ref_ctx": "rise up peace signs up now [[wassup]] let's go stand up rise up",
-  "hyp_ctx": "rise up peace signs love now [[what's]] up rise up peace signs love"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 3,
-  "ref": "let's go stand",
-  "hyp": "",
-  "ref_ctx": "up peace signs up now wassup [[let's go stand]] up rise up peace signs up",
-  "hyp_ctx": "up peace signs love now what's [[]] up rise up peace signs love"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "up",
-  "hyp": "love",
-  "ref_ctx": "stand up rise up peace signs [[up]] now wassup let's go stand up",
-  "hyp_ctx": "what's up rise up peace signs [[love]] now what's up rise up peace"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "wassup",
-  "hyp": "what's",
-  "ref_ctx": "rise up peace signs up now [[wassup]] let's go stand up rise up",
-  "hyp_ctx": "rise up peace signs love now [[what's]] up rise up peace signs up"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 3,
-  "ref": "let's go stand",
-  "hyp": "",
-  "ref_ctx": "up peace signs up now wassup [[let's go stand]] up rise up peace signs up",
-  "hyp_ctx": "up peace signs love now what's [[]] up rise up peace signs up"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "wassup let's go",
-  "hyp": "what's up living",
-  "ref_ctx": "rise up peace signs up now [[wassup let's go]] live in a time of lost",
-  "hyp_ctx": "rise up peace signs up now [[what's up living]] a time of loss hope we"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 2,
-  "ref": "live in",
-  "hyp": "",
-  "ref_ctx": "signs up now wassup let's go [[live in]] a time of lost hope we",
-  "hyp_ctx": "signs up now what's up living [[]] a time of loss hope we"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "lost",
-  "hyp": "loss",
-  "ref_ctx": "go live in a time of [[lost]] hope we got no ropes for",
-  "hyp_ctx": "what's up living a time of [[loss]] hope we got no ropes for"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "slope",
-  "hyp": "slow",
-  "ref_ctx": "got no ropes for that down [[slope]] we got many with plenty that",
-  "hyp_ctx": "got no ropes for that down [[slow]] we got many we're plenty that"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "with",
-  "hyp": "we're",
-  "ref_ctx": "that down slope we got many [[with]] plenty that say nope we got",
-  "hyp_ctx": "that down slow we got many [[we're]] plenty that say nope we got"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "boats",
-  "hyp": "folks",
-  "ref_ctx": "nope we got refugees on broke [[boats]] i'm like huh real life with",
-  "hyp_ctx": "nope we got refugees on broke [[folks]] i'm like huh real life and"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "with",
-  "hyp": "and",
-  "ref_ctx": "boats i'm like huh real life [[with]] no tv millionaires stay greedy no",
-  "hyp_ctx": "folks i'm like huh real life [[and]] no tv millionaires stay greedy no"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "love and",
-  "hyp": "loving is",
-  "ref_ctx": "no tv millionaires stay greedy no [[love and]] there's no grub we got the",
-  "hyp_ctx": "no tv millionaires stay greedy no [[loving is]] no grub we got the homeless"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "there's",
-  "hyp": "",
-  "ref_ctx": "millionaires stay greedy no love and [[there's]] no grub we got the homeless",
-  "hyp_ctx": "millionaires stay greedy no loving is [[]] no grub we got the homeless"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 2,
-  "ref": "feed me",
-  "hyp": "",
-  "ref_ctx": "grub we got the homeless saying [[feed me]] y'all better come my way y'all",
-  "hyp_ctx": "grub we got the homeless saying [[]] y'all better come my way y'all"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "open",
-  "ref_ctx": "way y'all better come my way [[]] okay and say y'all better come",
-  "hyp_ctx": "way y'all better come my way [[open]] it and say y'all better come"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "okay",
-  "hyp": "it",
-  "ref_ctx": "way y'all better come my way [[okay]] and say y'all better come my",
-  "hyp_ctx": "y'all better come my way open [[it]] and say y'all better come my"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "i'ma",
-  "hyp": "i'mma",
-  "ref_ctx": "say y'all better come my way [[i'ma]] make a statement day by day",
-  "hyp_ctx": "say y'all better come my way [[i'mma]] make a statement day by day"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "open",
-  "ref_ctx": "way y'all better come my way [[]] okay and say y'all better come",
-  "hyp_ctx": "way y'all better come my way [[open]] it and say y'all better come"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "okay",
-  "hyp": "it",
-  "ref_ctx": "way y'all better come my way [[okay]] and say y'all better come my",
-  "hyp_ctx": "y'all better come my way open [[it]] and say y'all better come my"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "i'ma",
-  "hyp": "i'mma",
-  "ref_ctx": "say y'all better come my way [[i'ma]] make a statement day by day",
-  "hyp_ctx": "say y'all better come my way [[i'mma]] make a statement day by day"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "signs",
-  "hyp": "out",
-  "ref_ctx": "a statement day by day peace [[signs]] peace signs up put em in",
-  "hyp_ctx": "a statement day by day peace [[out]] peace out stop put them in"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "signs up",
-  "hyp": "out stop",
-  "ref_ctx": "day by day peace signs peace [[signs up]] put em in the air then",
-  "hyp_ctx": "day by day peace out peace [[out stop]] put them in there and then"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "em",
-  "hyp": "them",
-  "ref_ctx": "peace signs peace signs up put [[em]] in the air then go rise",
-  "hyp_ctx": "peace out peace out stop put [[them]] in there and then go rise"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "the air",
-  "hyp": "there and",
-  "ref_ctx": "peace signs up put em in [[the air]] then go rise up yeah peace",
-  "hyp_ctx": "peace out stop put them in [[there and]] then go rise up he'll be"
+  "n_words": 2
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 6,
-  "ref": "yeah peace signs peace signs up",
-  "hyp": "he'll be signed he'll be signed",
-  "ref_ctx": "the air then go rise up [[yeah peace signs peace signs up]] put em in the air then",
-  "hyp_ctx": "there and then go rise up [[he'll be signed he'll be signed]] up put him in a ring"
+  "n_words": 6
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 8,
-  "ref": "put em in the air then go rise",
-  "hyp": "",
-  "ref_ctx": "yeah peace signs peace signs up [[put em in the air then go rise]] up yeah peace signs peace signs",
-  "hyp_ctx": "he'll be signed he'll be signed [[]] up put him in a ring"
+  "n_words": 8
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 6,
-  "ref": "yeah peace signs peace signs up",
-  "hyp": "",
-  "ref_ctx": "the air then go rise up [[yeah peace signs peace signs up]] put em in the air then",
-  "hyp_ctx": "be signed he'll be signed up [[]] put him in a ring gon"
+  "n_words": 6
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "em",
-  "hyp": "him",
-  "ref_ctx": "peace signs peace signs up put [[em]] in the air then go rise",
-  "hyp_ctx": "signed he'll be signed up put [[him]] in a ring gon rise up"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "substitute",
-  "n_words": 3,
-  "ref": "the air then",
-  "hyp": "a ring gon",
-  "ref_ctx": "peace signs up put em in [[the air then]] go rise up yeah peace signs",
-  "hyp_ctx": "be signed up put him in [[a ring gon]] rise up"
+  "n_words": 3
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 1,
-  "ref": "go",
-  "hyp": "",
-  "ref_ctx": "put em in the air then [[go]] rise up yeah peace signs peace",
-  "hyp_ctx": "put him in a ring gon [[]] rise up"
+  "n_words": 1
  },
  {
   "song": "Wordsmith_-_The_Statement",
   "type": "delete",
-  "n_words": 16,
-  "ref": "yeah peace signs peace signs up put em in the air then go rise up yeah",
-  "hyp": "",
-  "ref_ctx": "the air then go rise up [[yeah peace signs peace signs up put em in the air then go rise up yeah]] ",
-  "hyp_ctx": "in a ring gon rise up [[]] "
+  "n_words": 16
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "nights",
-  "hyp": "night",
-  "ref_ctx": "late [[nights]] staying up messaging you can i",
-  "hyp_ctx": "late [[night]] staying up messaging you can i"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "truths",
-  "hyp": "truth",
-  "ref_ctx": "i'm feeling for you without revealing [[truths]] i've been thinking about you lately",
-  "hyp_ctx": "i'm feeling for you without revealing [[truth]] i've been thinking about you lately"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "lately",
-  "hyp": "",
-  "ref_ctx": "i've been thinking about you lately [[lately]] that's a massive understatement baby i",
-  "hyp_ctx": "i've been thinking about you lately [[]] that's a massive understatement baby can't"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "i",
-  "hyp": "",
-  "ref_ctx": "lately that's a massive understatement baby [[i]] can't stop thinking about you all",
-  "hyp_ctx": "lately that's a massive understatement baby [[]] can't stop thinking about you all"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "of",
-  "hyp": "all",
-  "ref_ctx": "get myself out of this habit [[of]] falling for someone who's out of",
-  "hyp_ctx": "get myself out of this habit [[all]] falling for someone who's out of"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "lately",
-  "hyp": "",
-  "ref_ctx": "i've been thinking about you lately [[lately]] that's a massive understatement baby cause",
-  "hyp_ctx": "i've been thinking about you lately [[]] that's a massive bugger statement baby"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "bugger",
-  "ref_ctx": "you lately lately that's a massive [[]] understatement baby cause i'm thinking about",
-  "hyp_ctx": "about you lately that's a massive [[bugger]] statement baby can't stop thinking about"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "understatement",
-  "hyp": "statement",
-  "ref_ctx": "you lately lately that's a massive [[understatement]] baby cause i'm thinking about you",
-  "hyp_ctx": "you lately that's a massive bugger [[statement]] baby can't stop thinking about you"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "cause i'm",
-  "hyp": "can't stop",
-  "ref_ctx": "lately that's a massive understatement baby [[cause i'm]] thinking about you all day and",
-  "hyp_ctx": "that's a massive bugger statement baby [[can't stop]] thinking about you all day and"
+  "n_words": 2
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "lately",
-  "hyp": "",
-  "ref_ctx": "i've been thinking about you lately [[lately]] that's a massive understatement baby cause",
-  "hyp_ctx": "i've been thinking about you lately [[]] that's a massive understatement baby cause"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "i've",
-  "ref_ctx": "that's a massive understatement baby cause [[]] i'm thinking about you all day",
-  "hyp_ctx": "that's a massive understatement baby cause [[i've]] been thinking about you all day"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "i'm",
-  "hyp": "been",
-  "ref_ctx": "that's a massive understatement baby cause [[i'm]] thinking about you all day and",
-  "hyp_ctx": "a massive understatement baby cause i've [[been]] thinking about you all day all"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "and",
-  "hyp": "",
-  "ref_ctx": "i'm thinking about you all day [[and]] all night oh but is it",
-  "hyp_ctx": "been thinking about you all day [[]] all night oh but isn't what"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 2,
-  "ref": "is it",
-  "hyp": "isn't what",
-  "ref_ctx": "day and all night oh but [[is it]] right i've been thinking about you",
-  "hyp_ctx": "all day all night oh but [[isn't what]] i've been thinking about you lately"
+  "n_words": 2
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "right",
-  "hyp": "",
-  "ref_ctx": "all night oh but is it [[right]] i've been thinking about you lately",
-  "hyp_ctx": "all night oh but isn't what [[]] i've been thinking about you lately"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "lately",
-  "hyp": "",
-  "ref_ctx": "i've been thinking about you lately [[lately]] that's a massive understatement baby cause",
-  "hyp_ctx": "i've been thinking about you lately [[]] that's a massive understatement baby cause"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "insert",
-  "n_words": 1,
-  "ref": "",
-  "hyp": "i've",
-  "ref_ctx": "that's a massive understatement baby cause [[]] i'm thinking about you all day",
-  "hyp_ctx": "that's a massive understatement baby cause [[i've]] been thinking about you all day"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "substitute",
-  "n_words": 1,
-  "ref": "i'm",
-  "hyp": "been",
-  "ref_ctx": "that's a massive understatement baby cause [[i'm]] thinking about you all day and",
-  "hyp_ctx": "a massive understatement baby cause i've [[been]] thinking about you all day all"
+  "n_words": 1
  },
  {
   "song": "Lower_Loveday_-_Is_It_Right_",
   "type": "delete",
-  "n_words": 1,
-  "ref": "and",
-  "hyp": "",
-  "ref_ctx": "i'm thinking about you all day [[and]] all night oh but is it",
-  "hyp_ctx": "been thinking about you all day [[]] all night oh but is it"
+  "n_words": 1
  }
 ]

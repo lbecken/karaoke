@@ -110,7 +110,7 @@ export class LyricsCheck {
   private stopped(): void {
     cancelAnimationFrame(this.frame);
     this.el.play.textContent = 'Play';
-    this.update(this.player?.currentTime() ?? 0);
+    this.update(this.player?.lyricsTime() ?? 0);
   }
 
   private seek(t: number): void {
@@ -121,7 +121,7 @@ export class LyricsCheck {
 
   private tick = (): void => {
     if (!this.player?.isPlaying) return;
-    this.update(this.player.currentTime());
+    this.update(this.player.lyricsTime());
     this.frame = requestAnimationFrame(this.tick);
   };
 

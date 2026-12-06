@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { detectSongLanguage, LANGUAGES } from '../src/languages';
+import { detectSongLanguage } from '../src/languages';
+import { alignerText } from '../src/lyrics/normalize';
 import { cleanLyrics } from '../src/lyrics/clean';
 import { expandNumbers, numberToWords } from '../src/lyrics/numbers';
 import { positionAt, timingFromAlignment, timingFromLrc, wordProgress } from '../src/lyrics/timing';
@@ -34,8 +35,8 @@ describe('numberToWords', () => {
     expect(expandNumbers('1st time & 2nd', 'en')).toBe('first time and second');
     expect(expandNumbers('1º amor', 'pt-BR')).toBe('primeiro amor');
     expect(expandNumbers('a 1ª vez', 'pt-BR')).toBe('a primeira vez');
-    expect(LANGUAGES['pt-BR'].alignerText('16')).toBe('dezesseis');
-    expect(LANGUAGES.en.alignerText("Rock'n'roll!")).toBe("rock'n'roll");
+    expect(alignerText('16', 'pt-BR')).toBe('dezesseis');
+    expect(alignerText("Rock'n'roll!", 'en')).toBe("rock'n'roll");
   });
 });
 

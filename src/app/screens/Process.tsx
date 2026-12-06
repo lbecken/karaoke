@@ -1,4 +1,4 @@
-import { processor, secondsLeft, type JobState } from '../../core/processor';
+import { OFFLINE_DOWNLOAD_NEEDED, processor, secondsLeft, type JobState } from '../../core/processor';
 import { isPlayable, type Song, type StageName, type StageState } from '../../core/song';
 import { cleanLyrics } from '../../lyrics/clean';
 import { startProcessing, switchToLyricsOnly, useLrcTiming } from '../actions';
@@ -104,12 +104,16 @@ function StageCard({ song, stage, state, job }: { song: Song; stage: StageName; 
         ? t('stopped.interrupted')
         : status === 'cancelled'
           ? t('stopped.cancelled')
-          : t('stopped.failed', { error: state?.error ?? '?' })
+          : state?.error === OFFLINE_DOWNLOAD_NEEDED
+            ? t('offline.needsDownload')
+            : t('stopped.failed', { error: state?.error ?? '?' })
       : interrupted
         ? t('stopped.alignInterrupted')
         : status === 'cancelled'
           ? t('stopped.cancelled')
-          : t('stopped.alignFailed', { error: state?.error ?? '?' });
+          : state?.error === OFFLINE_DOWNLOAD_NEEDED
+            ? t('offline.needsDownload')
+            : t('stopped.alignFailed', { error: state?.error ?? '?' });
   return (
     <div className="card" role="alert">
       <h2>{t(`status.${interrupted ? 'interrupted' : status}` as Key)}</h2>

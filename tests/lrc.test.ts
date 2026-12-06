@@ -9,7 +9,7 @@ describe('parseLrc', () => {
     expect(doc.lines).toEqual([
       { text: 'First line', time: 12.5 },
       { text: 'Chorus line', time: 20.1 },
-      { text: 'Second with words', time: 30 },
+      { text: 'Second with words', time: 30, words: [{ text: 'Second' }, { text: 'with', time: 30.5 }, { text: 'words', time: 31 }] },
       { text: 'Chorus line', time: 65 },
     ]);
   });

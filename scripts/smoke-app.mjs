@@ -105,7 +105,7 @@ try {
   await page.click('button.play');
   await page.waitForFunction(() => /0:0[3-9]/.test(document.querySelector('.clock').textContent), null, { timeout: 15000 });
   const lineAt3 = await page.textContent('.lyrics-view .current');
-  const fills = await page.$$eval('.lyrics-view .current .word', (ws) => ws.map((w) => w.style.getPropertyValue('--fill')));
+  const fills = await page.$$eval('.lyrics-view .current .syl', (ws) => ws.map((w) => w.style.getPropertyValue('--fill')));
   const clock = await page.textContent('.clock');
   await page.click('button.play');
   const played = Number(clock.split('/')[0].split(':')[1]);
@@ -125,8 +125,62 @@ try {
   await seekTo(0.5);
   await page.waitForTimeout(200);
   check((await page.textContent('.lyrics-view .current')).includes('♪') && /morning light/i.test(await page.textContent('.lyrics-view .next')), 'intro shows a rest and the first line as next');
+
+  // Phase 3: syllables and the ball. Read the stored timing to know the onsets.
+  const timingDoc = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open('canta');
+        req.onsuccess = () => {
+          const songs = req.result.transaction('songs').objectStore('songs').getAll();
+          songs.onsuccess = () => {
+            const song = songs.result.find((x) => x.title === 'Morning Light');
+            const file = req.result.transaction('files').objectStore('files').get(`${song.id}/timing`);
+            file.onsuccess = () => file.result.blob.text().then((text) => resolve(JSON.parse(text)));
+          };
+        };
+      }),
+  );
+  const syl0 = timingDoc.lines[0].words.flatMap((w) => w.syllables);
+  check(timingDoc.version === 2 && syl0.map((x) => x.text).join('|').includes('morn|ing'), `timing has syllables (${syl0.map((x) => x.text).join('|')})`);
+  const k = syl0.findIndex((x) => x.text === 'ing');
+  const ballAtSyllable = async (time, index) => {
+    await seekTo(time);
+    await page.waitForTimeout(250);
+    return page.evaluate((i) => {
+      const view = document.querySelector('.lyrics-view').getBoundingClientRect();
+      const syl = document.querySelectorAll('.lyrics-view .current .syl')[i].getBoundingClientRect();
+      const ball = document.querySelector('.lyrics-view .ball');
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(ball.style.transform);
+      return { ballX: Number(m?.[1]), ballY: Number(m?.[2]), sylX: syl.left - view.left + syl.width / 2, sylTop: syl.top - view.top, opacity: ball.style.opacity };
+    }, index);
+  };
+  const landed = await ballAtSyllable(syl0[k].start + 0.005, k);
+  check(landed.opacity === '1' && Math.abs(landed.ballX - landed.sylX) < 3 && Math.abs(landed.ballY - landed.sylTop) < 3, `ball rests on "ing" at its onset (ball x ${landed.ballX.toFixed(0)}, syllable x ${landed.sylX.toFixed(0)})`);
+  const flying = await ballAtSyllable(syl0[k].start - 0.1, k);
+  check(flying.ballY < flying.sylTop - 2, `ball is in the air just before the onset (${(flying.sylTop - flying.ballY).toFixed(0)} px up)`);
+
+  // Offset: +1 s makes the lyrics later, so 7.9 s shows what 6.9 s showed.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('canta-settings') ?? '{}');
+    localStorage.setItem('canta-settings', JSON.stringify({ ...s, offsetMs: 1000 }));
+  });
+  await page.reload();
+  await page.waitForSelector('.lyrics-view');
+  await page.waitForSelector('button.play:not([disabled])');
+  // At 7.4 s line 2 is showing; with +1 s the lyrics read 6.4 s: the rest between lines 1 and 2.
+  await seekTo(7.4);
+  await page.waitForTimeout(250);
+  const offsetLine = await page.textContent('.lyrics-view .current');
+  check((await page.textContent('.offset-value')).includes('+1000'), 'offset setting shown in the player');
+  check(offsetLine.includes('♪'), `offset +1000 ms shifts the lyrics later (rest at 7.4 s: "${offsetLine.trim()}")`);
+  await page.click('.offset button.quiet'); // Reset
+  await page.waitForTimeout(250);
+  await seekTo(7.4);
+  await page.waitForTimeout(250);
+  check(/sing together/i.test(await page.textContent('.lyrics-view .current')), 'offset reset restores the timing (line 2 at 7.4 s)');
   const before = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
-  await page.click('button[aria-label="Forward 5 seconds"]');
+  await page.click('button[title="Forward 5 seconds"]');
   const jumped = Number((await page.textContent('.clock')).split('/')[0].split(':')[1]);
   check(jumped >= before + 4, `+5 s jumps forward (${before} → ${jumped})`);
   await page.evaluate(() => document.activeElement?.blur());
@@ -135,6 +189,78 @@ try {
   check((await page.textContent('button.play')) === 'Pause', 'Space starts playback');
   await page.keyboard.press('Space');
   check(await page.isVisible('text=Guide vocal'), 'guide-vocal slider shown in karaoke mode');
+
+  // Phase 5: the timing editor.
+  step('timing editor: nudge, tap along, export, re-align keeps hand timing, import');
+  const songAId = decodeURIComponent(page.url().split('#/song/')[1] ?? '');
+  const readTiming = () =>
+    page.evaluate(
+      (id) =>
+        new Promise((resolve) => {
+          const req = indexedDB.open('canta');
+          req.onsuccess = () => {
+            const f = req.result.transaction('files').objectStore('files').get(`${id}/timing`);
+            f.onsuccess = () => f.result.blob.text().then((text) => resolve(JSON.parse(text)));
+          };
+        }),
+      songAId,
+    );
+  const timing0 = await readTiming();
+  await page.click('text=Edit timing');
+  await page.waitForSelector('.edit-lines li');
+  check((await page.$$eval('.edit-lines li', (lis) => lis.length)) === 3, 'editor lists the three lines');
+  await page.waitForSelector('button[aria-label="Play line 1"]:not([disabled])');
+  await page.click('button[aria-label="Line 2 0.1 s later"]');
+  await page.click('button[aria-label="Line 2 0.1 s later"]');
+  check(await page.isVisible('.edit-lines li:nth-child(2) >> text=timed by hand'), 'nudged line marked as timed by hand');
+  await page.click('text=Undo');
+  await page.click('button[aria-label="Line 2 0.1 s later"]');
+  await page.click('text=Save timing');
+  await page.waitForSelector('text=Saved.');
+  let after = await readTiming();
+  const nudged = after.lines[1].start - timing0.lines[1].start;
+  check(Math.abs(nudged - 0.2) < 0.011 && after.lines[1].words.every((w) => w.edited), `nudge + undo + nudge saved line 2 0.2 s later (${nudged.toFixed(3)} s)`);
+
+  // Tap along from line 3: playback starts 3 s before it; tap 0.4 s after its old start.
+  await page.click('.edit-lines li:nth-child(3) .edit-text');
+  await page.click('text=Tap along from line 3');
+  await page.waitForSelector('.tap-panel');
+  await page.waitForTimeout(3400);
+  await page.keyboard.press('Space');
+  await page.waitForSelector('.tap-panel', { state: 'detached', timeout: 5000 });
+  await page.click('text=Save timing');
+  await page.waitForSelector('text=Saved.');
+  after = await readTiming();
+  const tapShift = after.lines[2].start - timing0.lines[2].start;
+  check(tapShift > 0.1 && tapShift < 1.2 && after.lines[2].words.every((w) => w.edited), `tap along moved line 3 by the tap (${tapShift.toFixed(2)} s; tapped 0.4 s late plus start-up)`);
+
+  // Export .lrc.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Export .lrc')]);
+  const exported = readFileSync(await download.path(), 'utf8');
+  check(download.suggestedFilename() === 'Canta Fixture Band - Morning Light.lrc' && exported.includes('[ti:Morning Light]') && /\[00:0\d\.\d\d\]<00:0\d\.\d\d>we /.test(exported) && (exported.match(/^\[\d\d:/gm) ?? []).length === 3, `exported enhanced LRC (${download.suggestedFilename()})`);
+
+  // Edit a word in line 1: alignment runs again; hand-timed lines 2 and 3 keep their timing.
+  await page.goto(`${base}#/lyrics/${encodeURIComponent(songAId)}`);
+  await page.waitForSelector('#lyrics-text');
+  await page.fill('#lyrics-text', (await page.inputValue('#lyrics-text')).replace('the morning light', 'the morning sun'));
+  await page.click('text=Save and sync');
+  await page.waitForURL(/#\/song\//);
+  await page.waitForFunction(() => !/Syncing the lyrics/.test(document.body.innerText) && document.querySelector('.lyrics-view'), null, { timeout });
+  const realigned = await readTiming();
+  check(/morning sun/.test(realigned.lines[0].text) && Math.abs(realigned.lines[1].start - after.lines[1].start) < 1e-6 && Math.abs(realigned.lines[2].start - after.lines[2].start) < 1e-6, 'after a text edit, hand-timed lines kept their timing');
+
+  // Import the exported file with its own timing, shifted 1 s later.
+  const shiftedLrc = exported.replace(/(\[|<)(\d\d):(\d\d\.\d\d)/g, (m, b, mm, ss) => { const t = Number(mm) * 60 + Number(ss) + 1; return `${b}${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(2).padStart(5, '0')}`; });
+  const lrcPath = `${dir}/shifted.lrc`;
+  (await import('node:fs')).writeFileSync(lrcPath, shiftedLrc);
+  await page.goto(`${base}#/edit/${encodeURIComponent(songAId)}`);
+  await page.waitForSelector('.edit-lines li');
+  await page.setInputFiles('.editor input[type=file]', lrcPath);
+  await page.waitForSelector('text=Imported.');
+  const imported = await readTiming();
+  check(imported.timing === 'imported' && Math.abs(imported.lines[1].start - (after.lines[1].start + 1)) < 0.011, `imported LRC used as is (line 2 at ${imported.lines[1].start.toFixed(2)} s)`);
+  await page.goto(`${base}#/song/${encodeURIComponent(songAId)}`);
+  await page.waitForSelector('.lyrics-view');
 
   // 2. Cancel, then an interrupted run → lyrics-only. Song B is added by dropping the file.
   step('dropping song B, then cancelling');

@@ -1,30 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { songFile } from '../../core/library';
-import { decodeStem } from '../../core/stem-codec';
-import { isPlayable, type Song } from '../../core/song';
+import { OFFLINE_DOWNLOAD_NEEDED } from '../../core/processor';
+import { isPlayable } from '../../core/song';
 import { cleanLyrics } from '../../lyrics/clean';
 import type { TimingDoc } from '../../lyrics/timing';
-import { StemPlayer } from '../../player/stem-player';
+import type { StemPlayer } from '../../player/stem-player';
+import { useLrcTiming } from '../actions';
+import { loadPlayer } from '../load-player';
 import { LyricsView, StaticLyrics } from '../components/LyricsView';
+import { OffsetControl } from '../components/OffsetControl';
 import { useApp } from '../context';
 import { useJobs, useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href } from '../router';
 
-async function loadPlayer(song: Song): Promise<StemPlayer> {
-  if (song.mode === 'lyrics-only') {
-    const original = await songFile(song.id, 'original');
-    if (!original) throw new Error('original file missing');
-    return new StemPlayer(await StemPlayer.decodeFile(original));
-  }
-  const [instrumental, vocals] = await Promise.all([songFile(song.id, 'instrumental'), songFile(song.id, 'vocals')]);
-  if (!instrumental || !vocals) throw new Error('stems missing');
-  const [a, b] = await Promise.all([decodeStem(instrumental), decodeStem(vocals)]);
-  return new StemPlayer(a, b);
-}
-
 export function Player({ id }: { id: string }) {
-  const { t } = useApp();
+  const { t, settings } = useApp();
   const { song } = useSong(id);
   const job = useJobs().get(id);
   const [player, setPlayer] = useState<StemPlayer>();
@@ -76,6 +67,13 @@ export function Player({ id }: { id: string }) {
   const plainLines = useMemo(() => (song?.lyrics ? cleanLyrics(song.lyrics.text).lines.map((l) => l.text) : []), [song?.lyrics]);
 
   useEffect(() => player?.setVocalVolume(guide), [player, guide]);
+
+  // The lyrics offset applies to the clock the lyrics and the ball read.
+  useEffect(() => {
+    if (!player) return;
+    player.offsetMs = settings.offsetMs ?? 0;
+    setSeekTick((n) => n + 1);
+  }, [player, settings.offsetMs]);
 
   // Time display and seek bar follow the audio clock, updated outside React each frame.
   const paint = useCallback(() => {
@@ -171,7 +169,13 @@ export function Player({ id }: { id: string }) {
         ) : song.lyrics ? (
           <div className="lyrics-pending">
             <p className="muted small" role="status">
-              {job?.stage === 'align' ? t('player.syncing', { percent: Math.round(job.fraction * 100) }) : t('player.unsynced')}
+              {job?.stage === 'align'
+                ? t('player.syncing', { percent: Math.round(job.fraction * 100) })
+                : song.stages.align?.status === 'failed'
+                  ? song.stages.align.error === OFFLINE_DOWNLOAD_NEEDED
+                    ? t('offline.needsDownload')
+                    : t('stopped.alignFailed', { error: song.stages.align.error ?? '?' })
+                  : t('player.unsynced')}
             </p>
             <StaticLyrics lines={plainLines} language={song.lyrics.language} />
           </div>
@@ -188,6 +192,11 @@ export function Player({ id }: { id: string }) {
             <a className="button quiet small" href={href({ name: 'lyrics', id })}>
               {t('action.editLyrics')}
             </a>
+            {timing && timing.timing !== 'none' && (
+              <a className="button quiet small" href={href({ name: 'edit', id })}>
+                {t('edit.link')}
+              </a>
+            )}
             <a className="button quiet small" href={href({ name: 'check', id })}>
               {t('check.link')}
             </a>
@@ -195,6 +204,11 @@ export function Player({ id }: { id: string }) {
               <a className="button quiet small" href={href({ name: 'process', id })}>
                 {t('action.retrySync')}
               </a>
+            )}
+            {!timing && !job && song.stages.align?.status === 'failed' && song.lyrics.synced && (
+              <button type="button" className="quiet small" onClick={() => void useLrcTiming(id)}>
+                {t('action.useLrcTiming')}
+              </button>
             )}
           </p>
         )}
@@ -229,14 +243,14 @@ export function Player({ id }: { id: string }) {
           0:00 / {formatClock(song.durationS)}
         </span>
         <div className="buttons center">
-          <button type="button" onClick={() => jump(-5)} disabled={!player} aria-label={t('player.back')}>
-            −5 s
+          <button type="button" onClick={() => jump(-5)} disabled={!player} title={t('player.back')}>
+            −5 s<span className="visually-hidden">: {t('player.back')}</span>
           </button>
           <button type="button" className="primary big play" onClick={() => void toggle()} disabled={!player}>
             {playing ? t('player.pause') : t('player.play')}
           </button>
-          <button type="button" onClick={() => jump(5)} disabled={!player} aria-label={t('player.forward')}>
-            +5 s
+          <button type="button" onClick={() => jump(5)} disabled={!player} title={t('player.forward')}>
+            +5 s<span className="visually-hidden">: {t('player.forward')}</span>
           </button>
         </div>
         {song.mode === 'karaoke' && (
@@ -246,6 +260,7 @@ export function Player({ id }: { id: string }) {
             <span className="muted small">{Math.round(guide * 100)}%</span>
           </label>
         )}
+        {timing && timing.timing !== 'none' && <OffsetControl compact />}
         <p className="muted small">{t('player.keys')}</p>
       </div>
     </section>

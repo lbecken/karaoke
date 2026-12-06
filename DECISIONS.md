@@ -407,3 +407,143 @@ rely on.
 A conflict id hashes the start rounded to 1 s, which re-alignment can flip. A decision
 therefore also settles a recomputed conflict of the same kind with the same normalised words
 starting within 3 s, so settled conflicts do not come back after Apply re-aligns.
+
+## D31. Syllables by rule, per language
+
+`src/lyrics/syllables.ts`. Brazilian Portuguese uses its normative syllabification rules. These
+are regular: all 45 test words come out right, including diphthongs and hiatus (*sau-da-de*,
+*ra-i-nha*), digraphs (*fi-lho*, *quan-do*) and clusters (*a-bra-ço*, *abs-tra-to*). English
+spelling has no reliable rules, so English uses a heuristic, plus an exception list for common
+lyric words:
+- vowel groups;
+- silent final *e*, *-ed* and *-es*;
+- *-le*, *-ing* and *-ed* after t/d as syllables;
+- consonant clusters and digraphs;
+- compounds such as *some-thing*.
+
+Alternatives were TeX hyphenation patterns (they hyphenate rather than syllabify, they skip the
+edges of words, and their licence restricts modification) and the CMU pronouncing dictionary
+(3.6 MB). The syllables of a word always join back to the displayed word. Users will correct
+the rest in the editor (Phase 5).
+
+## D32. Syllable onsets come from the aligner's letters
+
+The MMS aligner already times every letter, so the align worker returns each word's
+per-letter onsets. Each syllable starts at its first aligned letter: on the fixture, *morn*
+started at 2.20 s and *ing* at 2.50 s.
+
+This needs no extra model or onset detection on the vocal stem, which the brief left optional.
+When the aligner's letters don't map one-to-one onto the displayed word (numbers spoken as
+words), or onsets are missing, the word's syllables share its span in proportion to their
+length. Timing documents are now version 2. Version 1 documents get proportional syllables when
+loaded, so songs synced before Phase 3 still show the ball.
+
+## D33. How the ball moves
+
+`src/player/ball.ts` holds pure functions, unit-tested. The view only measures syllable
+positions and draws.
+- **Landing:** the ball lands on each syllable exactly at its onset.
+- **Held notes:** it rests on the syllable and takes off at most 0.55 s before the next onset,
+  so it doesn't drift slowly across the screen.
+- **Hop height:** grows with the hop's duration, capped at 0.9× the line's font size.
+- **Short gaps:** the next line appears up to 0.6 s early (never before the previous line's last
+  syllable has landed), and the ball hops onto its first syllable.
+- **Long gaps (≥ 3.5 s of silence):** the display rests (♪ and the next line), then a 3-2-1
+  count-in of up to 3 s, with a small hop on each beat, lands on the first syllable.
+- **Reduced motion:** the ball moves from syllable to syllable without flying.
+
+## D34. Two clocks: what you hear and what the lyrics show
+
+`StemPlayer.currentTime()` is the audio position, corrected for output latency; the time
+display and seek bar use it. `lyricsTime()` subtracts the user's offset; the lyrics and the ball
+use it, paused or playing.
+
+The offset is a device setting (Settings and a compact control in the player, ±50 ms steps).
+Positive values make the lyrics later, for Bluetooth speakers.
+
+Separating the clocks fixed two bugs found by the smoke test:
+- the offset was ignored while paused;
+- pausing stored the offset-shifted time, so each pause and resume would have moved playback by
+  the offset.
+
+## D35. The timing editor edits lines, not words
+
+Phase 5's editor (`#/edit/<song>`, `src/lyrics/edit.ts`) works on whole lines: play one, nudge
+it by 0.1 s, or tap along to set line starts. A moved line keeps its internal word and syllable
+timing, which the aligner gets right far more often than the line position. An overlapping
+neighbour is squeezed instead of overlapped.
+
+Taps use the lyrics clock (D34), so they are compensated for the user's offset. Edits stay a
+draft, with undo, until Save; leaving with unsaved changes asks first. Line snippets play the
+separated vocal alone (or the original in lyrics-only mode); tap along plays the full song.
+Word-level editing is left for later: the brief asks for line timing by hand, and the lyrics
+check (D26–D30) covers wrong words.
+
+## D36. Hand timing survives re-alignment
+
+Hand-timed words are marked `edited`. Changing the lyrics keeps the old timing aside
+(`timing-previous`). When alignment runs again, lines whose normalised text is unchanged
+(matched by occurrence, with the same word count) get their hand-set timing back.
+
+So the user fixes words and the machine fixes timing, without undoing manual work. Verified in
+the app smoke test: after a word in line 1 changed, the hand-timed lines 2 and 3 were exactly
+where the user put them.
+
+## D37. Enhanced LRC as the sharing format
+
+- **Export** writes `[mm:ss.xx]` line tags, `<mm:ss.xx>` word tags and a closing tag, plus
+  title, artist, album and length. Players that ignore word tags still show the lines.
+- **Import of plain or synced LRC** replaces the lyrics and aligns them as usual.
+- **Import with word tags** offers to use the file's timing as is, for a correction shared for
+  the same recording. Those words are marked edited (D36). Otherwise the words are aligned to
+  the user's recording.
+- The file never leaves the device. Export is a download; import reads a local file.
+
+## D38. Song languages are packs
+
+Each song language is a folder in `src/languages/<code>/` with its number words, syllable rules
+and a pack entry: aligner, Whisper code, optional accuracy pack, words for detecting the
+language, and lyrics-check data. Shared code (aligner text, syllables, numbers, the lyrics check,
+the align stage's choice of model) asks the pack and never checks for a language itself. Adding
+a language is a folder plus one line in `src/languages/index.ts` (docs/LANGUAGES.md); a test
+checks every registered pack.
+
+Settings has the languages the user sings in (all by default). They limit language detection and
+the lyrics language menu (plus a song's current language), and decide which models the offline
+download fetches. Interface languages stay separate (`src/app/i18n.ts`).
+
+## D39. Offline use: the one service worker caches the app
+
+A scope has one service worker, so `public/sw.js` does both jobs: it adds the isolation headers
+(D4) and caches the app. The build writes the list of the app's files and a hash of their
+contents into it (`vite.config.ts`, about 30 MB, mostly ONNX Runtime's WASM; source maps are left
+out). The cache is named after the hash.
+
+- **First visit.** The worker takes control at once, so the page reloads into isolation without
+  waiting for 30 MB. The app then asks it to cache the files, and asks again at every start
+  while online, which fills any gaps.
+- **Updates.** A new worker caches its version completely, then waits. The app shows "A new
+  version is ready · Reload"; otherwise the update applies once every tab is closed. A running
+  page never loses the files of its own version.
+- **Serving.** Pages come from the network first, with a 4 s timeout, then from the cache.
+  Other files come from the cache first. Every same-origin response gets the isolation headers,
+  cached or not.
+- **Models.** These stay in the app's own caches (`canta-models-v1`, and `transformers-cache` for
+  transformers.js), which the worker never deletes. Settings → **Use offline** lists the app,
+  the separation model for this device and the aligner for the user's song languages (the speech
+  model for the lyrics check is optional). It shows sizes and what is on the device, and
+  downloads the rest with progress.
+- **Offline.** The header says so; LRCLIB search is disabled with a note; adding a song whose
+  separation model is missing explains why instead of starting. A stage whose model is missing
+  stops before doing any work, with the reason.
+
+Models are not downloaded on first visit: 300–500 MB is the user's choice, and it happens
+anyway at the first song.
+
+## D40. Accessibility check with axe-core
+
+`scripts/a11y.mjs` runs axe-core on every screen, in light and dark mode and in both interface
+languages, and checks the keyboard path: a skip link, focus moving to the new screen, a visible
+focus outline, and the player by keyboard alone. axe-core (MPL-2.0) is an exact-pinned
+devDependency, used only by this script and never shipped. The check needs no downloads: it uses
+lyrics-only mode with blocked model requests, and timing from the fixture's LRC.

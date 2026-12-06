@@ -55,6 +55,8 @@ export interface TokenSequence {
   tokens: number[];
   /** Word index per token, or -1 for star tokens. */
   tokenWord: number[];
+  /** Index of the token's character within its word's `norm`, or -1 for star tokens. */
+  tokenChar: number[];
 }
 
 /**
@@ -64,24 +66,27 @@ export interface TokenSequence {
 export function buildTokens(words: LyricWord[], vocab: ReadonlyMap<string, number>, starId?: number): TokenSequence {
   const tokens: number[] = [];
   const tokenWord: number[] = [];
+  const tokenChar: number[] = [];
   const star = () => {
     if (starId === undefined) return;
     if (tokens.length && tokens[tokens.length - 1] === starId) return;
     tokens.push(starId);
     tokenWord.push(-1);
+    tokenChar.push(-1);
   };
   star();
   words.forEach((word, i) => {
     if (i > 0 && word.line !== words[i - 1].line) star();
-    for (const ch of word.norm) {
+    [...word.norm].forEach((ch, c) => {
       const id = vocab.get(ch);
-      if (id === undefined) continue;
+      if (id === undefined) return;
       tokens.push(id);
       tokenWord.push(i);
-    }
+      tokenChar.push(c);
+    });
   });
   star();
-  return { tokens, tokenWord };
+  return { tokens, tokenWord, tokenChar };
 }
 
 /**

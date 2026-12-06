@@ -1,5 +1,6 @@
-import { Component, useEffect, type ReactNode } from 'react';
+import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { useApp } from './context';
+import { appCacheStatus, useOnline, useUpdateReady } from './offline';
 import { href, navigate, useRoute, type Route } from './router';
 import { AddSong, handOverFile } from './screens/AddSong';
 import { Library } from './screens/Library';
@@ -8,6 +9,7 @@ import { Player } from './screens/Player';
 import { Process } from './screens/Process';
 import { Settings } from './screens/Settings';
 import { Check } from './screens/Check';
+import { Edit } from './screens/Edit';
 
 class ErrorBoundary extends Component<{ message: (e: string) => string; children: ReactNode }, { error?: Error }> {
   override state: { error?: Error } = {};
@@ -41,12 +43,33 @@ function Screen({ route }: { route: Route }) {
       return <Settings />;
     case 'check':
       return <Check id={route.id} />;
+    case 'edit':
+      return <Edit id={route.id} />;
   }
 }
 
 export function App() {
   const { t } = useApp();
   const route = useRoute();
+  const online = useOnline();
+  const update = useUpdateReady();
+  const main = useRef<HTMLElement>(null);
+
+  // After moving to another screen, focus its content (screen readers announce the new screen).
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [route.name]);
+
+  // Keep the app's files cached for offline use (the service worker fetches what is missing).
+  useEffect(() => {
+    if (online) void appCacheStatus(true);
+  }, [online]);
 
   // A song file dropped anywhere opens the Add song screen with it.
   useEffect(() => {
@@ -77,17 +100,42 @@ export function App() {
 
   return (
     <>
-      <header className="topbar">
-        <a className="brand" href={href({ name: 'library' })}>
-          Canta
-        </a>
-        <nav aria-label={t('nav.main')}>
-          {tab('library', t('nav.library'))}
-          {tab('add', t('nav.add'))}
-          {tab('settings', t('nav.settings'))}
-        </nav>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault(); // the hash is the route
+          main.current?.focus();
+        }}
+      >
+        {t('nav.skip')}
+      </a>
+      <header className="site-header">
+        {update.ready && (
+          <div className="update-banner" role="status">
+            <span>{t('update.ready')}</span>
+            <button type="button" className="small" onClick={update.apply}>
+              {t('update.reload')}
+            </button>
+          </div>
+        )}
+        <div className="topbar">
+          <a className="brand" href={href({ name: 'library' })}>
+            Canta
+          </a>
+          {!online && (
+            <span className="offline-badge" role="status">
+              {t('offline.badge')}
+            </span>
+          )}
+          <nav aria-label={t('nav.main')}>
+            {tab('library', t('nav.library'))}
+            {tab('add', t('nav.add'))}
+            {tab('settings', t('nav.settings'))}
+          </nav>
+        </div>
       </header>
-      <main id="main">
+      <main id="main" ref={main} tabIndex={-1}>
         <ErrorBoundary key={location.hash} message={(error) => t('app.error', { error })}>
           <Screen route={route} />
         </ErrorBoundary>

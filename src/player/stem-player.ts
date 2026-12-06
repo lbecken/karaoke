@@ -18,6 +18,7 @@ export class StemPlayer {
   private readonly main: AudioBuffer;
   private readonly vocals?: AudioBuffer;
   private readonly vocalGain: GainNode;
+  private readonly mainGain: GainNode;
   private sources: AudioBufferSourceNode[] = [];
   private startedAt = 0;
   private startOffset = 0;
@@ -33,6 +34,8 @@ export class StemPlayer {
     this.vocals = vocals ? (vocals instanceof AudioBuffer ? vocals : this.toBuffer(vocals)) : undefined;
     this.vocalGain = this.context.createGain();
     this.vocalGain.connect(this.context.destination);
+    this.mainGain = this.context.createGain();
+    this.mainGain.connect(this.context.destination);
   }
 
   /** Decodes an encoded file (e.g. the original MP3) into a buffer for playback. */
@@ -64,11 +67,24 @@ export class StemPlayer {
     this.vocalGain.gain.value = Math.max(0, Math.min(1, volume));
   }
 
-  /** Current song position in seconds. */
+  /** Volume of the main buffer (instrumental, or the original): 0 plays the guide vocal alone. */
+  setMainVolume(volume: number): void {
+    this.mainGain.gain.value = Math.max(0, Math.min(1, volume));
+  }
+
+  /** Position of the audio being heard, in seconds (for the time display and seek bar). */
   currentTime(): number {
     if (!this.playing) return this.position;
     const latency = this.context.outputLatency || this.context.baseLatency || 0;
-    return Math.max(0, Math.min(this.duration, songPosition(this.context.currentTime, this.startedAt, this.startOffset, latency, this.offsetMs)));
+    return Math.max(0, Math.min(this.duration, songPosition(this.context.currentTime, this.startedAt, this.startOffset, latency, 0)));
+  }
+
+  /**
+   * The time the lyrics should show: the audio position minus the user's offset (positive offset
+   * = lyrics later, for speakers that delay the sound). Applies while paused too.
+   */
+  lyricsTime(): number {
+    return this.currentTime() - this.offsetMs / 1000;
   }
 
   /** Must be called from a user gesture the first time (autoplay rules). */
@@ -86,7 +102,7 @@ export class StemPlayer {
       this.sources.push(source);
       return source;
     };
-    const main = start(this.main, this.context.destination);
+    const main = start(this.main, this.mainGain);
     if (this.vocals) start(this.vocals, this.vocalGain);
     main.onended = () => {
       if (this.sources[0] !== main) return;

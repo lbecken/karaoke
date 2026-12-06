@@ -33,6 +33,12 @@ export function lrclibSearchPageUrl(query: string): string {
   return q ? `https://lrclib.net/search/${encodeURIComponent(q)}` : 'https://lrclib.net/';
 }
 
+/** A general web search for the lyrics (opened by the user in a new tab; DuckDuckGo). */
+export function webLyricsSearchUrl(query: string, portuguese: boolean): string {
+  const q = `${query.trim()} ${portuguese ? 'letra' : 'lyrics'}`.trim();
+  return `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+}
+
 export async function searchLrclib(query: string, signal?: AbortSignal): Promise<LrclibTrack[]> {
   const url = `${API}/search?q=${encodeURIComponent(query.trim())}`;
   const response = await fetch(url, {

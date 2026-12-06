@@ -5,6 +5,7 @@ import { readTags, tagsFromFileName } from '../../core/tags';
 import { modelById } from '../../models';
 import { startProcessing } from '../actions';
 import { useApp } from '../context';
+import { useOnline } from '../offline';
 import { formatClock, type Key } from '../i18n';
 import { navigate } from '../router';
 
@@ -53,6 +54,7 @@ async function readPicked(file: File): Promise<Picked | undefined> {
 
 export function AddSong() {
   const { t, bytes, tier, env } = useApp();
+  const online = useOnline();
   const [state, setState] = useState<'pick' | 'reading' | 'unreadable' | 'form' | 'saving'>('pick');
   const [picked, setPicked] = useState<Picked>();
   const [missing, setMissing] = useState<number>();
@@ -90,8 +92,10 @@ export function AddSong() {
     else setMissing(0);
   }, [separation]);
 
+  const blockedOffline = !online && !!separation && !!missing && missing > 0;
+
   const start = async () => {
-    if (!picked) return;
+    if (!picked || blockedOffline) return;
     if (separation && missing && missing > 0 && (env.isIOS || env.isAndroid) && !confirm(t('add.confirmDownload', { size: bytes(missing) }))) return;
     setState('saving');
     try {
@@ -161,13 +165,18 @@ export function AddSong() {
             {tier.tier === 'cpu' ? <p className="small">{t('add.slowCpu')}</p> : <p className="muted small">{t(`reason.${tier.reason}` as Key)}</p>}
             {separation && missing !== undefined && <p className="small">{missing > 0 ? t('add.download', { size: bytes(missing) }) : t('add.cached')}</p>}
           </div>
+          {blockedOffline && (
+            <p className="notice warn" role="status">
+              {t('offline.addNeedsDownload', { size: bytes(missing!) })}
+            </p>
+          )}
           {error && (
             <p className="error" role="alert">
               {t('app.error', { error })}
             </p>
           )}
           <div className="buttons">
-            <button type="submit" className="primary big" disabled={state === 'saving'}>
+            <button type="submit" className="primary big" disabled={state === 'saving' || blockedOffline}>
               {t(tier.mode === 'karaoke' ? 'add.startKaraoke' : 'add.startLyricsOnly')}
             </button>
             <button type="button" className="quiet" onClick={() => setState('pick')} disabled={state === 'saving'}>

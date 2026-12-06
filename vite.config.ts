@@ -1,8 +1,10 @@
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
 const version = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version as string;
 function commit(): string {
@@ -22,10 +24,49 @@ const isolationHeaders = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
+/**
+ * Writes the app's file list and a hash of their contents into dist/sw.js, so the service worker
+ * can cache the app for offline use (public/sw.js, DECISIONS.md D39). Source maps are left out.
+ */
+function precacheManifest(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'canta-precache-manifest',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir).sort()) {
+          const path = join(dir, name);
+          if (statSync(path).isDirectory()) walk(path);
+          else files.push(relative(outDir, path).split('\\').join('/'));
+        }
+      };
+      walk(outDir);
+      const precached = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map'));
+      const hash = createHash('sha256');
+      let bytes = 0;
+      for (const file of precached) {
+        const data = readFileSync(join(outDir, file));
+        bytes += data.byteLength;
+        hash.update(file).update('\0').update(data);
+      }
+      const build = { version: hash.digest('hex').slice(0, 12), files: precached, bytes };
+      const swPath = join(outDir, 'sw.js');
+      const sw = readFileSync(swPath, 'utf8');
+      if (!sw.includes('const BUILD = null;')) throw new Error('public/sw.js: BUILD placeholder not found');
+      writeFileSync(swPath, sw.replace('const BUILD = null;', `const BUILD = ${JSON.stringify(build)};`));
+    },
+  };
+}
+
 export default defineConfig({
   // Relative asset URLs: works on GitHub Pages (/<repo>/) and any other static host.
   base: './',
-  plugins: [react()],
+  plugins: [react(), precacheManifest()],
   resolve: {
     alias: [
       // Use onnxruntime-web's build with an external loader (.mjs) instead of the "bundle"

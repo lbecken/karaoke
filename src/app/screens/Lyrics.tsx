@@ -1,24 +1,27 @@
 import { useEffect, useState } from 'react';
 import { detectSongLanguage, LANGUAGES, SONG_LANGUAGES, type SongLanguage } from '../../languages';
 import { cleanLyrics } from '../../lyrics/clean';
-import { LrclibRateLimitError, lrclibSearchPageUrl, lyricsOf, rankResults, searchLrclib, type LrclibTrack } from '../../lyrics/lrclib';
+import { LrclibRateLimitError, lrclibSearchPageUrl, lyricsOf, rankResults, searchLrclib, webLyricsSearchUrl, type LrclibTrack } from '../../lyrics/lrclib';
 import { isPlayable } from '../../core/song';
 import { saveLyrics } from '../actions';
 import { useApp } from '../context';
+import { useOnline } from '../offline';
 import { useSong } from '../hooks';
 import { formatClock } from '../i18n';
 import { href, navigate } from '../router';
 import { DraftFromAudio } from '../components/CheckParts';
 
 export function Lyrics({ id }: { id: string }) {
-  const { t, lang, tier } = useApp();
+  const { t, lang, tier, songLanguages } = useApp();
+  const online = useOnline();
   const { song } = useSong(id);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LrclibTrack[]>();
   const [status, setStatus] = useState<string>();
   const [searching, setSearching] = useState(false);
   const [text, setText] = useState('');
-  const [language, setLanguage] = useState<SongLanguage>(lang === 'pt-BR' ? 'pt-BR' : 'en');
+  const preferred: SongLanguage = songLanguages.includes(lang as SongLanguage) ? (lang as SongLanguage) : songLanguages[0];
+  const [language, setLanguage] = useState<SongLanguage>(preferred);
   const [languageChosen, setLanguageChosen] = useState(false);
   const [chosen, setChosen] = useState<LrclibTrack>();
   const [saving, setSaving] = useState(false);
@@ -41,7 +44,7 @@ export function Lyrics({ id }: { id: string }) {
 
   const changeText = (value: string) => {
     setText(value);
-    if (!languageChosen) setLanguage(detectSongLanguage(value, lang === 'pt-BR' ? 'pt-BR' : 'en'));
+    if (!languageChosen) setLanguage(detectSongLanguage(value, preferred, songLanguages));
   };
 
   const search = async () => {
@@ -110,14 +113,18 @@ export function Lyrics({ id }: { id: string }) {
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <div className="buttons">
-          <button type="submit" className="primary" disabled={searching || !query.trim()}>
+          <button type="submit" className="primary" disabled={searching || !query.trim() || !online}>
             {t('lyrics.search')}
           </button>
           <a className="button" href={lrclibSearchPageUrl(query)} target="_blank" rel="noopener noreferrer">
             {t('lyrics.openSite')}
           </a>
+          <a className="button" href={webLyricsSearchUrl(query, language === 'pt-BR' || lang === 'pt-BR')} target="_blank" rel="noopener noreferrer">
+            {t('lyrics.searchWeb')}
+          </a>
         </div>
-        <p className="muted small">{t('lyrics.searchPrivacy')}</p>
+        <p className="muted small">{online ? t('lyrics.searchPrivacy') : t('offline.search')}</p>
+        {results && results.length > 0 && <p className="small">{t('lyrics.translationHint')}</p>}
         {status && (
           <p role="status" aria-live="polite">
             {status}
@@ -171,7 +178,7 @@ export function Lyrics({ id }: { id: string }) {
               setLanguageChosen(true);
             }}
           >
-            {SONG_LANGUAGES.map((code) => (
+            {SONG_LANGUAGES.filter((code) => songLanguages.includes(code) || code === language).map((code) => (
               <option key={code} value={code}>
                 {LANGUAGES[code].name}
               </option>
@@ -198,6 +205,11 @@ export function Lyrics({ id }: { id: string }) {
           {song.lyrics && (
             <a className="button quiet" href={href({ name: 'check', id })}>
               {t('check.link')}
+            </a>
+          )}
+          {song.files.timing && (
+            <a className="button quiet" href={href({ name: 'edit', id })}>
+              {t('edit.link')}
             </a>
           )}
         </div>
